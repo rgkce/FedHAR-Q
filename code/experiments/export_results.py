@@ -485,8 +485,9 @@ def generate_all_plots(logs: List[Dict[str, Any]], df_summary: pd.DataFrame) -> 
 
 def generate_presentation_pptx(df_summary: pd.DataFrame) -> Path:
     """
-    Görev dokümanında teslim çıktısı olarak istenen 'Kısa ilerleme sunumu; temel deneylerin
-    tamamlandığını gösteren grafik veya tablo' için 8 slaytlık PowerPoint (.pptx) üretir.
+    Fotoğraf veya ham tablo içermeyen, çalışmanın ~%75 ilerleme durumunu,
+    literatür taramasının tamamlanıp yazıma başlandığını, kodlamada yapılanları
+    ve alınan ilk deney çıktılarını anlatan 7 slaytlık PowerPoint (.pptx) üretir.
     """
     from pptx import Presentation
     from pptx.util import Inches, Pt
@@ -495,7 +496,7 @@ def generate_presentation_pptx(df_summary: pd.DataFrame) -> Path:
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
 
-    def _add_bullets(title_text: str, bullets: List[str]) -> None:
+    def _add_bullets(title_text: str, bullets: List[str], font_pt: int = 17) -> None:
         slide = prs.slides.add_slide(prs.slide_layouts[1])
         slide.shapes.title.text = title_text
         tf = slide.placeholders[1].text_frame
@@ -503,97 +504,85 @@ def generate_presentation_pptx(df_summary: pd.DataFrame) -> Path:
         for i, b in enumerate(bullets):
             p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
             p.text = b
-            p.font.size = Pt(18)
+            p.font.size = Pt(font_pt)
             p.space_after = Pt(10)
 
-    # Slayt 1: Başlık
+    # Slayt 1: Başlık ve %75 Genel Durum
     s1 = prs.slides.add_slide(prs.slide_layouts[0])
-    s1.shapes.title.text = "FedHAR-Q: Federated HAR Çalışması İlerleme Sunumu"
+    s1.shapes.title.text = "FedHAR-Q Çalışması İlerleme Sunumu (~%75)"
     s1.placeholders[1].text_frame.text = (
         "Federated İnsan Aktivite Tanımada Diferansiyel Gizlilik ve Kuantizasyonun Birlikte Etkisi\n"
         "Evaluating the Joint Impact of Differential Privacy and Quantization on Federated HAR\n\n"
-        "Temel Deneylerin Tamamlanma Raporu (E1 - E7 Matrisi, 3 Tohum = 21 Koşu)"
+        "Literatür Taraması, Kodlama Altyapısı ve İlk Deney Çıktıları Raporu"
     )
 
-    # Slayt 2: Problem & Araştırma Soruları
+    # Slayt 2: Literatür Taraması ve Bildiri Yazım Durumu
     _add_bullets(
-        "1. Problem, Amaç ve Araştırma Soruları",
+        "1. Literatür Taraması ve Bildiri Yazım Durumu",
         [
-            "Amaç: UCI HAR üzerinde Federated Learning (Flower FedAvg), Differential Privacy (Opacus DP-SGD) ve INT8 Statik Kuantizasyonun birleşik etkisini kontrollü deneylerle ölçmek.",
-            "RQ1 (Gizlilik Etkisi): FL tabanlı HAR modeline DP (ε₁ = 3.0 ve ε₂ = 8.0, δ = 10⁻⁴) eklenmesi doğruluğu nasıl etkiler?",
-            "RQ2 (DP × INT8 Etkileşimi): INT8 kuantizasyonun etkisi DP bulunan ve bulunmayan modellerde farklı mıdır?",
-            "RQ3 (Kaynak Ödünleşimi): Doğruluk (Accuracy / Macro-F1), model boyutu (KB), bellek (KB) ve gecikme (ms) arasında nasıl bir pratik denge oluşur?",
+            "20 Akademik Makalenin Taraması Tamamlandı: Belirlenen 20 makale NotebookLM destekli olarak 5 ana temada (HAR & UCI HAR, Federated Learning, Differential Privacy, Model Quantization, DP + Quantization Kesişimi) tarandı.",
+            "Karşılaştırma Notları ve Kaynakça: Her makalenin veri protokolü, model yapısı, ε/δ gizlilik bütçesi, kuantizasyon türü ve bulguları çıkarıldı; IEEE formatında kaynakça ([1]–[20]) hazırlandı.",
+            "Araştırma Boşluğu Netleştirildi: Literatürde DP ve kuantizasyon kesişiminin çoğunlukla iletişim sıkıştırmasına odaklandığı; DP-SGD ile eğitilmiş federatif bir HAR modelinin uç cihaz çıkarımı için INT8'e kuantize edilmesinin açık bir boşluk olduğu belirlendi.",
+            "Mevcut Yazım Aşaması: Tarama notları doğrultusunda şu an yalnızca Literatür Özeti (İlgili Çalışmalar) bölümünün yazımına başlanıyor; Yöntem ve diğer bölümlerin yazımına literatür özeti bittikten sonra geçilecek.",
         ],
     )
 
-    # Slayt 3: Veri Protokolü & 1D-CNN
+    # Slayt 3: Kodlama 1 — Ortam ve Kişi Bazlı Veri Hattı
     _add_bullets(
-        "2. Veri Protokolü (Sıfır Sızıntı) ve 1D-CNN Mimarisi",
+        "2. Kodlama: Proje Mimarisi ve Kişi Bazlı (Subject-Wise) Veri Hattı",
         [
-            "UCI HAR Ham Sinyalleri: 9 kanal (body_acc, body_gyro, total_acc) × 128 zaman adımı (2.56 sn @ 50 Hz), 6 aktivite sınıfı.",
-            "Kişi Bazlı (Subject-Wise) Ayrım (Kesişim = ∅): 17 Eğitim Kişisi (5,879 örnek, 17 FL İstemcisi) | 4 Doğrulama Kişisi (1,473 örnek) | 9 Test Kişisi (2,947 örnek).",
-            "Hafif 1D-CNN (FedHAR1DCNN): Opacus DP uyumluluğu için BatchNorm yerine örnek-içi GroupNorm(8, C) kullanıldı (E1–E7 tüm koşullarda birebir aynı mimari).",
-            "Model Boyutu ve Kapasite: 3 Evrişim Bloğu + 2 Linear Katman -> Toplam 41,286 parametre (167.29 KB FP32 -> 59.78 KB INT8, 2.80× küçülme).",
+            "Modüler Proje ve Ortam Kurulumu: PyTorch, Flower (flwr), Opacus ve Scikit-Learn ortamı kuruldu. Parametre yönetimi için YAML konfigürasyon yapısı (code/configs/) ve rastgele tohum sabitleyici (set_seed) kodlandı.",
+            "UCI HAR Veri Ön İşleme (code/data/): Veri kümesini otomatik indiren ve doğrulayan modül yazıldı. Inertial Signals altındaki 9 ham sensör kanalı (body_acc, body_gyro, total_acc) birleştirilerek her örnek (9, 128) boyutlu (2.56 sn @ 50 Hz) tensörlere dönüştürüldü.",
+            "Sıfır Veri Sızıntısı (Zero Data Leakage) Protokolü: 30 katılımcı kişi bazında ayrıldı: 17 Eğitim Kişisi (5,879 örnek), 4 Doğrulama Kişisi (1,473 örnek) ve 9 Test Kişisi (2,947 örnek).",
+            "Normalizasyon ve İstemci Bölünmesi: Kanal bazlı Z-score normalizasyonu (μ, σ) yalnızca 17 eğitim kişisinden hesaplandı. Federatif öğrenme için 17 eğitim kişisinin her biri bağımsız birer istemci (17 Client, doğal Non-IID) olarak tanımlandı.",
         ],
     )
 
-    # Slayt 4: Ana Sonuç Tablosu (E1 - E7)
-    s4 = prs.slides.add_slide(prs.slide_layouts[5])
-    s4.shapes.title.text = "3. Ana Deney Matrisi Sonuç Tablosu (3 Tohum Ortalama ± Std)"
-    cols = [
-        "Kod",
-        "Eğitim",
-        "Gizlilik (DP)",
-        "Harcanan ε",
-        "σ",
-        "Temsil",
-        "Accuracy (%)",
-        "Macro-F1 (%)",
-        "Boyut (KB)",
-        "Bellek (KB)",
-        "İletişim (MB)",
-    ]
-    table = s4.shapes.add_table(
-        len(df_summary) + 1, len(cols), Inches(0.4), Inches(1.4), Inches(12.5), Inches(5.3)
-    ).table
-    for c_idx, col_name in enumerate(cols):
-        cell = table.cell(0, c_idx)
-        cell.text = col_name
-        cell.text_frame.paragraphs[0].font.size = Pt(13)
-        cell.text_frame.paragraphs[0].font.bold = True
+    # Slayt 4: Kodlama 2 — DP ve Kuantizasyon Uyumlu 1D-CNN Modeli
+    _add_bullets(
+        "3. Kodlama: DP ve INT8 Uyumlu Hafif 1D-CNN Modeli (code/models/)",
+        [
+            "Hafif 1D-CNN Mimarisi (FedHAR1DCNN): 3 evrişim bloğu (Conv1d: 9 -> 32 -> 64 -> 64, ReLU, MaxPool1d, AdaptiveAvgPool1d) ve 2 tam bağlantılı katmandan (Linear: 256 -> 64 -> 6, Dropout 0.2) oluşan hafif bir sinir ağı kodlandı.",
+            "Kompakt Boyut: Model toplam 41,286 eğitilebilir parametreye sahip olup FP32 formatında diskte yalnızca ~167 KB yer kaplamaktadır.",
+            "Opacus (DP-SGD) Uyumluluğu İçin GroupNorm Seçimi: BatchNorm1d katmanı aynı paketteki örnekleri karıştırıp örnek-bazlı gradyan hesabını bozduğu için modelde örnek-içi GroupNorm(num_groups=8) kodlandı. Böylece tüm deney koşullarında birebir aynı mimari korundu.",
+            "Kuantizasyon Hazırlığı: Modelin ileri yayılım (forward) giriş ve çıkışına QuantStub ve DeQuantStub kapıları eklenerek statik INT8 dönüşümüne uyumlu hale getirildi.",
+        ],
+    )
 
-    for r_idx, (_, r) in enumerate(df_summary.iterrows(), start=1):
-        vals = [
-            str(r["experiment_id"]),
-            str(r["training_mode"]),
-            str(r["privacy"]),
-            str(r["epsilon_spent"]),
-            str(r["noise_multiplier"]),
-            str(r["representation"]),
-            str(r["accuracy_formatted"]),
-            str(r["macro_f1_formatted"]),
-            f"{r['model_size_kb']:.2f}",
-            f"{r['peak_memory_kb']:.2f}",
-            f"{r['fl_comm_mb']:.2f}",
-        ]
-        for c_idx, val in enumerate(vals):
-            cell = table.cell(r_idx, c_idx)
-            cell.text = val
-            cell.text_frame.paragraphs[0].font.size = Pt(12)
+    # Slayt 5: Kodlama 3 — FL, Opacus DP ve INT8 Modülleri
+    _add_bullets(
+        "4. Kodlama: Flower FL, Opacus DP ve INT8 Kuantizasyon Modülleri",
+        [
+            "Merkezi ve Federatif Eğitim (code/federated/): Merkezi FP32 baseline (E1) ve Flower NumPyClient + FedAvg tabanlı 17 istemcili, 30 turluk (tur başına 2 yerel epoch) federatif eğitim (E2) döngüleri kodlandı. Model seçimi yalnızca 4 kişilik doğrulama kümesi üzerinden yapılmaktadır.",
+            "Diferansiyel Gizlilik ve Rényi DP Muhasebesi (code/privacy/): Opacus GradSampleModule ve DPOptimizer ile yerel eğitime örnek düzeyi gradyan kırpma (C = 2.0) ve Gauss gürültüsü eklendi.",
+            "Gizlilik Hedefleri: Kalıcı RDPAccountant (δ = 10⁻⁴) ile 30 tur sonunda sıkı gizlilik (ε₁ = 3.0, σ = 4.39) ve esnek gizlilik (ε₂ = 8.0, σ = 2.03) hedeflerini sağlayan gürültü kalibrasyonu kodlandı (E4, E6).",
+            "INT8 Statik Kuantizasyon ve Ölçüm (code/quantization/ & evaluation/): Eğitilen FP32 modelleri eğitim verisiyle kalibre ederek INT8'e dönüştüren modül (E3, E5, E7) ile Accuracy, Macro-F1, boyut (KB), gecikme (ms), bellek (KB) ve iletişim yükü (MB) ölçüm kodları yazıldı.",
+        ],
+        font_pt=16,
+    )
 
-    # Slayt 5-8: 4 Grafik
-    figs = [
-        ("4. E1–E7 Test Accuracy ve Macro-F1 Karşılaştırması", "paper/figures/fig1_accuracy_f1_comparison.png"),
-        ("5. Gizlilik Rejimi × INT8 Kuantizasyon Etkileşimi (RQ1 & RQ2)", "paper/figures/fig2_dp_quantization_interaction.png"),
-        ("6. Federatif Yakınsama ve RDPAccountant Gizlilik Bütçesi (ε) Artışı", "paper/figures/fig3_convergence_and_epsilon_curves.png"),
-        ("7. Model Boyutu–Doğruluk Ödünleşimi ve Sınıf Bazlı F1 Isı Haritası (RQ3)", "paper/figures/fig4_size_tradeoff_and_per_class_f1.png"),
-    ]
-    for title_text, rel_img in figs:
-        img_p = get_path(rel_img)
-        if img_p.exists():
-            sl = prs.slides.add_slide(prs.slide_layouts[5])
-            sl.shapes.title.text = title_text
-            sl.shapes.add_picture(str(img_p), Inches(1.0), Inches(1.4), width=Inches(11.3))
+    # Slayt 6: Elde Edilen İlk Deney Çıktıları
+    _add_bullets(
+        "5. Şu Ana Kadar Elde Edilen İlk Deney Çıktıları ve Bulgular",
+        [
+            "Merkezi vs. Federatif Başarım Çıktısı (E1 ve E2): Merkezi FP32 model (E1) 9 kişilik test kümesinde ~%93.7 Accuracy (~%93.6 Macro-F1) elde ederken; ham veriyi merkezileştirmeden 17 istemciyle eğitilen Federatif FP32 model (E2) ~%90.0 Accuracy (~%90.1 Macro-F1) başarımına ulaşmıştır (30 tur iletişim yükü: 160.64 MB).",
+            "Diferansiyel Gizlilik Çıktısı (E4 ve E6 — RQ1): Esnek gizlilik bütçesinde (E6, ε₂ = 8.0) doğruluk ~%81.2 seviyesinde korunurken; sıkı gizlilik bütçesinde (E4, ε₁ = 3.0) yüksek Gauss gürültüsü (σ = 4.39) doğruluğu ~%70.9 seviyesine çekmiştir.",
+            "INT8 Sıkıştırma Çıktısı (E3, E5, E7 — RQ3): FP32 modeller INT8 formatına dönüştürüldüğünde model boyutu 167.29 KB'dan 59.78 KB'a (2.80 kat küçülme), tepe çıkarım belleği ise 327.64 KB'dan 189.95 KB'a (%42 azalma) düşmüştür.",
+            "DP × INT8 Etkileşim Çıktısı (RQ2): INT8 kuantizasyonun hem gizliliksiz modelde (E2 -> E3: ~%90.0) hem de DP gürültülü modellerde (E6 -> E7: ~%81.3, E4 -> E5: ~%70.4) ek bir doğruluk çöküşü yaratmadığı (<%0.5 fark) gözlemlenmiştir.",
+        ],
+        font_pt=16,
+    )
+
+    # Slayt 7: Kalan %25'lik İş Planı
+    _add_bullets(
+        "6. Genel Durum (~%75) ve Kalan %25'lik İş Planı",
+        [
+            "Tamamlanan Kısım (~%75): 20 makalelik literatür taraması ile veri hattı, kişi bazlı ayrım, 1D-CNN modeli, Flower FL, Opacus DP ve INT8 kuantizasyon kodlamaları ve ilk deney koşuları tamamlandı; literatür özeti yazımına başlanıyor.",
+            "Kodlama Tarafında Kalan İşler: Çoklu rastgele tohum (3 seed) tekrarlarının ve istatistiksel doğrulamaların sonlandırılması; sınıf bazlı F1, Confusion Matrix ve gecikme/bellek analizlerinin kesinleştirilmesi.",
+            "Bildiri Tarafında Yapılacaklar: İlk olarak yeni başlanan Literatür Özeti (İlgili Çalışmalar) ve Giriş bölümlerinin tamamlanması; ardından Yöntem ve Deneysel Kurulum bölümlerinin yazılması.",
+            "Son Entegrasyon: Kesinleşen deney çıktılarının Sonuçlar ve Tartışma bölümlerine aktarılması ve IEEE bildiri formatında son kontrolün yapılması.",
+        ],
+    )
 
     out_pptx = get_path("docs/FedHAR_Q_Kisa_Ilerleme_Sunumu.pptx")
     prs.save(out_pptx)
