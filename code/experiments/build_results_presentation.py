@@ -125,11 +125,11 @@ def _add_card(
 
     for b in bullets:
         p = tf.add_paragraph()
-        p.text = f"•  {b}"
+        p.text = b if b.startswith("  ") else f"•  {b}"
         p.font.name = "Calibri"
-        p.font.size = Pt(font_pt)
+        p.font.size = Pt(font_pt - 0.5 if b.startswith("  ") else font_pt)
         p.font.color.rgb = DARK_TEXT
-        p.space_after = Pt(6)
+        p.space_after = Pt(5 if b.startswith("  ") else 6)
 
 
 def _add_image_fitted(
@@ -318,7 +318,7 @@ def build_visual_progress_presentation() -> Tuple[Path, Path]:
             ["1D-CNN & Testler", "GroupNorm tabanlı 41K param. ağ + 17/17 birim testi", "Tamamlandı (%100)"],
             ["FL + DP + INT8 Kod", "Flower FedAvg + Opacus RDPAccountant + PyTorch PTQ", "Tamamlandı (%100)"],
             ["Temel Deney Matrisi", "E1–E7 × 3 Tohum (42, 123, 999) = 21 bağımsız koşu", "Tamamlandı (%100)"],
-            ["Tablo, Grafik & Yazım", "CSV/LaTeX/Word tabloları, 4 grafik ve IEEE bildiri taslağı", "Tamamlandı (%95+)"],
+            ["Tablo, Grafik & Yazım", "Tablo/grafikler hazır; Özet, Giriş, Literatür, Sonuç yazıldı", "Devam Ediyor"],
         ],
         col_widths=[1.85, 3.08, 1.50],
         font_pt=12.0,
@@ -593,7 +593,7 @@ def build_visual_progress_presentation() -> Tuple[Path, Path]:
     _add_header_banner(
         s10,
         "9. Genel Değerlendirme, Sınırlılıklar ve Sonraki Adımlar",
-        "Kod, deney matrisi ve bildiri taslağı hedeflenen olgunluğun üzerine taşınmıştır",
+        "Temel kod ve deney matrisi tamamlanmış; bildiri yazımı ve seminer çıktıları planlanmıştır",
         "10 / 10",
     )
     _add_card(
@@ -607,8 +607,8 @@ def build_visual_progress_presentation() -> Tuple[Path, Path]:
             "Tekrarlanabilir Kod Deposu: Modüler kaynak kod, YAML konfigürasyonları, kurulum yönergesi ve 17/17 geçen otomatik birim testi (veri sızıntısı testi dahil).",
             "Eksiksiz Deney Çıktıları: 21/21 eğitilmiş/kuantize model (.pt), JSON metrik kayıtları, CSV/Markdown/LaTeX/Word sonuç tabloları ve 4 adet 300 DPI grafik.",
             "Açıkça Belgelenen Sınırlılıklar:",
-            "  1) Uygulanan gizlilik istemci düzeyi (user-level) değil, örnek düzeyi (sample-level) yerel DP-SGD garantisidir.",
-            "  2) Ölçümler adil karşılaştırma için CPU simülasyonunda yapılmış; fiziksel güç ölçer kullanılmadığı için batarya/mJ iddiasında bulunulmamıştır.",
+            "    1) Uygulanan gizlilik istemci düzeyi (user-level) değil, örnek düzeyi (sample-level) yerel DP-SGD garantisidir.",
+            "    2) Ölçümler adil karşılaştırma için CPU simülasyonunda yapılmış; fiziksel güç ölçer kullanılmadığı için batarya/mJ iddiasında bulunulmamıştır.",
         ],
         font_pt=13.0,
     )
@@ -620,11 +620,13 @@ def build_visual_progress_presentation() -> Tuple[Path, Path]:
         height=5.85,
         card_title="Konferans Bildirisi Durumu ve Sonraki Adımlar",
         bullets=[
-            "IEEE Konferans Bildirisi: Özet, Giriş, İlgili Çalışmalar (20 kaynak), Yöntem, Deneysel Kurulum, Deneysel Sonuçlar, Tartışma, Sınırlılıklar ve Sonuç bölümlerinin tamamı deney çıktılarıyla birebir tutarlı olarak hazırlanmıştır.",
-            "Hem Türkçe (IEEE A4 şablonuna yerleştirilmiş tam bildiri) hem de İngilizce bölüm taslakları gerçek Word denklemleri (OMML) ile üretilmiştir.",
+            "IEEE Konferans Bildirisi: Özet, Giriş, İlgili Çalışmalar (20 kaynak) ve Sonuç bölümleri tamamlanmıştır.",
             "Sonraki Adımlar:",
-            "  • Danışman / ekip geri bildirimlerine göre bildiri metni üzerinde son okuma ve ince revizyonların yapılması.",
-            "  • İngilizce bölüm taslaklarının nihai kontrol sonrası tek şablonda birleştirilmesi ve sunum provası.",
+            "    –  Yöntem, Deneysel Kurulum, Deneysel Sonuçlar, Tartışma ve Sınırlılıklar bölümlerinin yazılması.",
+            "    –  Türkçe olarak hazırlanan bildirinin akademik İngilizceye çevrilmesi.",
+            "    –  Çalışmanın tüm aşamalarını içeren kapsamlı proje sunumunun hazırlanması.",
+            "    –  Seminer dersi kapsamında çalışmaya ait detaylı raporun hazırlanması.",
+            "    –  Seminer dersi sunumunun hazırlanması.",
         ],
         font_pt=13.0,
     )
