@@ -56,7 +56,28 @@ Tüm deney konfigürasyonları `code/configs/` dizininde ve deney matrisi tanım
 
 ---
 
-## 4. Deneylerin Çalıştırılması
+## 4. Deneylerin Çalıştırılması (`run.py` Tekil Komut Satırı Arayüzü)
+
+Proje kök dizinindeki **`run.py`** başlatıcısı ile tüm testler, tekil deneyler veya tam deney matrisi tek komutla çalıştırılabilir:
+
+```powershell
+# 1. Tüm 17 doğrulama ve birim testini çalıştır
+python run.py --test
+
+# 2. Tekil deney koşullarını çalıştır (E1..E7)
+python run.py --exp E1 --seed 42
+python run.py --exp E2 --seed 42
+python run.py --exp E6 --seed 42
+python run.py --exp E7 --seed 42
+
+# 3. Tüm Deney Matrisini (E1-E7 x 3 Tohum = 21 Koşu) çalıştır
+python run.py --exp all
+
+# 4. Sonuç tablolarını (.csv, .md, .tex, .docx), grafikleri ve sunumu üret
+python run.py --export
+```
+
+### Alternatif: Alt Betikleri Doğrudan Çalıştırma
 
 ### 4.1. UCI HAR Veri Kümesinin İndirilmesi ve Doğrulanması
 ```powershell
@@ -91,6 +112,6 @@ python code/experiments/export_results.py
   - `ieee_results_table.tex`
 - **Üretilen Grafikler (`result/plots/` ve `paper/figures/`):**
   - `fig1_accuracy_f1_comparison.png / .pdf`
-  - `fig2_dp_quantization_interaction.png / .pdf`
-  - `fig3_convergence_and_epsilon_curves.png / .pdf`
+  - `fig2_convergence_and_epsilon_curves.png / .pdf`
+  - `fig3_dp_quantization_interaction.png / .pdf`
   - `fig4_size_tradeoff_and_per_class_f1.png / .pdf`

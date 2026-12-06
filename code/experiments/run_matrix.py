@@ -58,6 +58,8 @@ def run_full_experiment_matrix(
 
     eps_1 = float(cfg["privacy"]["epsilon_1"])
     eps_2 = float(cfg["privacy"]["epsilon_2"])
+    dp_lr_1 = float(cfg["privacy"].get("dp_lr_eps1", 0.008))
+    dp_lr_2 = float(cfg["privacy"].get("dp_lr_eps2", 0.005))
 
     all_results: List[Dict[str, Any]] = []
 
@@ -100,7 +102,7 @@ def run_full_experiment_matrix(
             res_e4 = run_federated_training(
                 experiment_id="E4",
                 seed=seed,
-                dp_config={"enabled": True, "target_epsilon": eps_1, "dp_lr": 0.008},
+                dp_config={"enabled": True, "target_epsilon": eps_1, "dp_lr": dp_lr_1},
                 split_data=split_data,
                 verbose=verbose,
             )
@@ -124,7 +126,7 @@ def run_full_experiment_matrix(
             res_e6 = run_federated_training(
                 experiment_id="E6",
                 seed=seed,
-                dp_config={"enabled": True, "target_epsilon": eps_2, "dp_lr": 0.005},
+                dp_config={"enabled": True, "target_epsilon": eps_2, "dp_lr": dp_lr_2},
                 split_data=split_data,
                 verbose=verbose,
             )

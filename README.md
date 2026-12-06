@@ -97,8 +97,9 @@ FedHAR-Q/
 │   ├── logs/                       # 21 deney koşusunun detaylı JSON eğitim ve DP logları
 │   ├── models/                     # Kaydedilen 21 adet FP32 ve INT8 model ağırlığı (.pt)
 │   ├── plots/                      # Karşılaştırma ve etkileşim grafikleri
-│   └── tables/                     # CSV, Markdown ve IEEE LaTeX sonuç tabloları
+│   └── tables/                     # CSV, Markdown, Word (.docx) ve IEEE LaTeX sonuç tabloları
 ├── tests/                          # 17 adet otomatik doğrulama ve birim testi (pytest)
+├── run.py                          # Tek komutla test, deney ve tablo/grafik çalıştırma arayüzü (CLI)
 ├── pytest.ini
 ├── requirements.txt
 └── README.md
@@ -106,8 +107,14 @@ FedHAR-Q/
 
 ---
 
-## 6. Detaylı Dokümantasyon Bağlantıları
+## 6. Teslim Çıktıları ve Detaylı Dokümantasyon Bağlantıları
 
-Projenin alt detaylarına, çalıştırma komutlarına ve deneysel bulgularına `docs/` klasöründeki şu belgelerden ulaşabilirsiniz:
+Projenin kurulum yönergesine, deney konfigürasyonlarına, sonuç tablolarına ve teknik raporlarına aşağıdaki bağlantılardan ulaşabilirsiniz:
 
-* **[Hızlı Komutlar ve Tablo Özeti](docs/Hizli_Komutlar_ve_Tablo_Ozeti.md):** Testleri, deney matrisini ve tablo/grafik üretimini çalıştırma komutları ile özet sonuç tablosu.
+* **[Kurulum ve Çalıştırma Yönergesi](docs/Kurulum_ve_Calistirma_Yonergesi.md):** Sanal ortam kurulumu, doğrulanmış paket sürümleri, `run.py` komutları ve deney konfigürasyon rehberi.
+* **[Deney Matrisi Konfigürasyon Tablosu (CSV)](code/experiments/experiment_matrix.csv) ve [YAML Konfigürasyonları](code/configs/):** `default.yaml`, `baseline.yaml`, `federated.yaml`, `privacy.yaml` ve `quantization.yaml` parametre dosyaları.
+* **[Deney Sonuç Tabloları (`result/tables/`)](result/tables/summary_table_markdown.md):** 21 koşunun ham verileri (`raw_all_21_runs.csv`), 3 tohum Ortalama ± Std tabloları (`summary_mean_std.csv`, `sonuc_tablolari.docx`) ve IEEE LaTeX tablosu (`ieee_results_table.tex`).
+* **[Proje Yapılanlar ve Kullanılanlar Raporu](docs/Proje_Yapilanlar_ve_Kullanilanlar_Raporu.md):** Kullanılan kütüphaneler, katman mimarisi, hiperparametreler ve bilimsel bulguların kapsamlı raporu.
+* **[Kısa İlerleme Sunumu (`.pptx` / `.docx` / `.md`)](docs/Kisa_Ilerleme_Sunumu.md):** Temel deneylerin tamamlanma ve ilerleme sunumu.
+* **[Hızlı Komutlar ve Tablo Özeti](docs/Hizli_Komutlar_ve_Tablo_Ozeti.md):** Hızlı terminal komutları ve özet sonuç tablosu.
+* **[Raspberry Pi Çalıştırma Planı](docs/Raspberry_Pi_Calistirma_Plani.md):** Eğitilmiş modellerin Raspberry Pi (ARM) üzerinde çıkarım hızı ve bellek ölçümü rehberi.

@@ -1,15 +1,16 @@
-torch>=2.1.0
-torchvision>=0.16.0
-flwr>=1.7.0
-opacus>=1.4.0
-numpy>=1.24.0
+# FedHAR-Q Bağımlılık Listesi (Doğrulanmış Sürümler Yorumda Belirtilmiştir)
+torch>=2.1.0             # Test edilen: 2.12.0+cpu
+flwr>=1.7.0              # Test edilen: 1.43.0
+opacus>=1.4.0            # Test edilen: 1.6.0
+numpy>=1.24.0            # Test edilen: 2.2.6
 pandas>=2.0.0
-scikit-learn>=1.3.0
+scikit-learn>=1.3.0      # Test edilen: 1.6.1
 pyyaml>=6.0.1
 matplotlib>=3.7.0
 seaborn>=0.12.2
-onnx>=1.15.0
-onnxruntime>=1.16.0
 psutil>=5.9.5
 tqdm>=4.66.0
-pytest>=7.4.0
+pytest>=7.4.0            # Test edilen: 9.2.0
+python-pptx>=0.6.23      # İlerleme sunumu (.pptx) üretimi için
+python-docx>=1.1.0       # Word tablo ve bildiri (.docx) üretimi için
+pypdf>=4.0.0             # Literatür PDF doğrulaması için

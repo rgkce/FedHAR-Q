@@ -11,8 +11,8 @@ Bu modül:
 3. Bildiriye doğrudan eklenecek 4 yüksek çözünürlüklü (300 DPI `.png` ve vektörel `.pdf`)
    akademik grafiği hem `result/plots/` hem de `paper/figures/` dizinlerine kaydeder:
    - `fig1_accuracy_f1_comparison`: E1–E7 Accuracy ve Macro-F1 çubuk grafiği (± std hata çubuklu).
-   - `fig2_dp_quantization_interaction`: Gizlilik bütçesi (DP Yok, ε₂=8.0, ε₁=3.0) × Temsil (FP32 vs INT8) etkileşim grafiği.
-   - `fig3_convergence_and_epsilon_curves`: Federatif yakınsama eğrileri ve Rényi DP ε bütçe harcama eğrisi.
+   - `fig2_convergence_and_epsilon_curves`: Federatif yakınsama eğrileri ve Rényi DP ε bütçe harcama eğrisi.
+   - `fig3_dp_quantization_interaction`: Gizlilik bütçesi (DP Yok, ε₂=8.0, ε₁=3.0) × Temsil (FP32 vs INT8) etkileşim grafiği.
    - `fig4_size_tradeoff_and_per_class_f1`: Model boyutu–doğruluk ödünleşimi ve 6 aktivite sınıfı bazında F1 ısı haritası (heatmap).
 """
 
@@ -175,7 +175,7 @@ def generate_summary_tables(logs: List[Dict[str, Any]]) -> pd.DataFrame:
     md_lines.extend(
         [
             "",
-            "## Tablo 2: Aktivite Sınıfı Bazında F1 Skorları (Ortalama %)",
+            "## Tablo 2: Aktivite Sınıfı Bazında F1 Skorları (3 Tohum Ortalama ± Std %)",
             "",
             "| Kod | Koşul | WALKING | WALKING_UPSTAIRS | WALKING_DOWNSTAIRS | SITTING | STANDING | LAYING |",
             "| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
@@ -184,9 +184,12 @@ def generate_summary_tables(logs: List[Dict[str, Any]]) -> pd.DataFrame:
     for _, r in df_summary.iterrows():
         md_lines.append(
             f"| **{r['experiment_id']}** | {r['privacy']} ({r['representation']}) | "
-            f"{r['f1_WALKING_mean']:.2f} | {r['f1_WALKING_UPSTAIRS_mean']:.2f} | "
-            f"{r['f1_WALKING_DOWNSTAIRS_mean']:.2f} | {r['f1_SITTING_mean']:.2f} | "
-            f"{r['f1_STANDING_mean']:.2f} | {r['f1_LAYING_mean']:.2f} |"
+            f"{r['f1_WALKING_mean']:.2f} ± {r['f1_WALKING_std']:.2f} | "
+            f"{r['f1_WALKING_UPSTAIRS_mean']:.2f} ± {r['f1_WALKING_UPSTAIRS_std']:.2f} | "
+            f"{r['f1_WALKING_DOWNSTAIRS_mean']:.2f} ± {r['f1_WALKING_DOWNSTAIRS_std']:.2f} | "
+            f"{r['f1_SITTING_mean']:.2f} ± {r['f1_SITTING_std']:.2f} | "
+            f"{r['f1_STANDING_mean']:.2f} ± {r['f1_STANDING_std']:.2f} | "
+            f"{r['f1_LAYING_mean']:.2f} ± {r['f1_LAYING_std']:.2f} |"
         )
 
     md_path = tables_dir / "summary_table_markdown.md"
@@ -200,9 +203,9 @@ def generate_summary_tables(logs: List[Dict[str, Any]]) -> pd.DataFrame:
         "\\centering",
         "\\caption{UCI HAR Test Kümesi Üzerinde Diferansiyel Gizlilik ve INT8 Kuantizasyon Sonuçları (3 Tohum Ortalama $\\pm$ Std)}",
         "\\label{tab:main_results}",
-        "\\begin{tabular}{llccccccccc}",
+        "\\begin{tabular}{llcccccccccc}",
         "\\hline",
-        "\\textbf{Kod} & \\textbf{Eğitim} & \\textbf{Gizlilik} & $\\boldsymbol{\\varepsilon}$ ($\\delta=10^{-4}$) & $\\boldsymbol{\\sigma}$ & \\textbf{Temsil} & \\textbf{Accuracy (\\%)} & \\textbf{Macro-F1 (\\%)} & \\textbf{Boyut (KB)} & \\textbf{Gecikme (ms)} & \\textbf{İletişim (MB)} \\\\",
+        "\\textbf{Kod} & \\textbf{Eğitim} & \\textbf{Gizlilik} & $\\boldsymbol{\\varepsilon}$ ($\\delta=10^{-4}$) & $\\boldsymbol{\\sigma}$ & \\textbf{Temsil} & \\textbf{Accuracy (\\%)} & \\textbf{Macro-F1 (\\%)} & \\textbf{Boyut (KB)} & \\textbf{Bellek (KB)} & \\textbf{Gecikme (ms)} & \\textbf{İletişim (MB)} \\\\",
         "\\hline",
     ]
     for _, r in df_summary.iterrows():
@@ -213,13 +216,21 @@ def generate_summary_tables(logs: List[Dict[str, Any]]) -> pd.DataFrame:
         tex_lines.append(
             f"{r['experiment_id']} & {r['training_mode']} & {r['privacy']} & {eps_tex} & "
             f"{r['noise_multiplier']} & {r['representation']} & {acc_tex} & {f1_tex} & "
-            f"{r['model_size_kb']:.2f} & {lat_tex} & {r['fl_comm_mb']:.2f} \\\\"
+            f"{r['model_size_kb']:.2f} & {r['peak_memory_kb']:.2f} & {lat_tex} & {r['fl_comm_mb']:.2f} \\\\"
         )
     tex_lines.extend(["\\hline", "\\end{tabular}", "\\end{table*}"])
 
     tex_path = tables_dir / "ieee_results_table.tex"
     with open(tex_path, "w", encoding="utf-8") as f:
         f.write("\n".join(tex_lines) + "\n")
+
+    # 4. Doğrudan Word (.docx) Sonuç Tabloları Kaydı
+    try:
+        from experiments.md_to_ieee_docx import convert_md_to_word_with_equations
+
+        convert_md_to_word_with_equations(md_path, tables_dir / "sonuc_tablolari.docx")
+    except Exception as err:
+        print(f"[Uyarı] Word tablo dönüşümü atlandı: {err}")
 
     return df_summary
 
@@ -310,63 +321,9 @@ def generate_all_plots(logs: List[Dict[str, Any]], df_summary: pd.DataFrame) -> 
     _save_fig(fig1, "fig1_accuracy_f1_comparison")
 
     # -------------------------------------------------------------------------
-    # ŞEKİL 2: DP × INT8 Kuantizasyon Etkileşim Analizi (RQ1 & RQ2)
+    # ŞEKİL 2: Federatif Yakınsama (Convergence) ve Rényi DP Bütçe Harcama Eğrisi
     # -------------------------------------------------------------------------
-    fig2, (ax2a, ax2b) = plt.subplots(1, 2, figsize=(11.0, 4.6))
-
-    regimes = ["Gizliliksiz\n(DP Yok, $\\varepsilon=\\infty$)", "Esnek DP\n($\\varepsilon_2 = 8.0$)", "Sıkı DP\n($\\varepsilon_1 = 3.0$)"]
-    fp32_ids = ["E2", "E6", "E4"]
-    int8_ids = ["E3", "E7", "E5"]
-
-    df_idx = df_summary.set_index("experiment_id")
-    fp32_acc = [df_idx.loc[i, "acc_mean"] for i in fp32_ids]
-    fp32_acc_err = [df_idx.loc[i, "acc_std"] for i in fp32_ids]
-    int8_acc = [df_idx.loc[i, "acc_mean"] for i in int8_ids]
-    int8_acc_err = [df_idx.loc[i, "acc_std"] for i in int8_ids]
-
-    fp32_f1 = [df_idx.loc[i, "f1_mean"] for i in fp32_ids]
-    fp32_f1_err = [df_idx.loc[i, "f1_std"] for i in fp32_ids]
-    int8_f1 = [df_idx.loc[i, "f1_mean"] for i in int8_ids]
-    int8_f1_err = [df_idx.loc[i, "f1_std"] for i in int8_ids]
-
-    rx = np.arange(len(regimes))
-    ax2a.errorbar(
-        rx, fp32_acc, yerr=fp32_acc_err, marker="o", linewidth=2.2, markersize=8, capsize=5,
-        label="FP32 (167.28 KB)", color="#1f77b4"
-    )
-    ax2a.errorbar(
-        rx, int8_acc, yerr=int8_acc_err, marker="s", linestyle="--", linewidth=2.2, markersize=8,
-        capsize=5, label="INT8 PTQ (59.75 KB)", color="#d62728"
-    )
-    ax2a.set_xticks(rx)
-    ax2a.set_xticklabels(regimes)
-    ax2a.set_ylabel("Test Accuracy (%)")
-    ax2a.set_title("(a) Gizlilik Rejimi × Kuantizasyon (Accuracy)", fontweight="bold")
-    ax2a.set_ylim(50, 98)
-    ax2a.legend(loc="upper right")
-
-    ax2b.errorbar(
-        rx, fp32_f1, yerr=fp32_f1_err, marker="o", linewidth=2.2, markersize=8, capsize=5,
-        label="FP32 (167.28 KB)", color="#1f77b4"
-    )
-    ax2b.errorbar(
-        rx, int8_f1, yerr=int8_f1_err, marker="s", linestyle="--", linewidth=2.2, markersize=8,
-        capsize=5, label="INT8 PTQ (59.75 KB)", color="#d62728"
-    )
-    ax2b.set_xticks(rx)
-    ax2b.set_xticklabels(regimes)
-    ax2b.set_ylabel("Test Macro-F1 (%)")
-    ax2b.set_title("(b) Gizlilik Rejimi × Kuantizasyon (Macro-F1)", fontweight="bold")
-    ax2b.set_ylim(50, 98)
-    ax2b.legend(loc="upper right")
-
-    fig2.tight_layout()
-    _save_fig(fig2, "fig2_dp_quantization_interaction")
-
-    # -------------------------------------------------------------------------
-    # ŞEKİL 3: Federatif Yakınsama (Convergence) ve Rényi DP Bütçe Harcama Eğrisi
-    # -------------------------------------------------------------------------
-    fig3, (ax3a, ax3b) = plt.subplots(1, 2, figsize=(11.5, 4.6))
+    fig2, (ax2a, ax2b) = plt.subplots(1, 2, figsize=(11.5, 4.6))
 
     colors = {"E2": "#2ca02c", "E6": "#1f77b4", "E4": "#d62728"}
     titles = {
@@ -384,32 +341,88 @@ def generate_all_plots(logs: List[Dict[str, Any]], df_summary: pd.DataFrame) -> 
         mean_curve = val_f1_matrix.mean(axis=0)
         std_curve = val_f1_matrix.std(axis=0)
 
-        ax3a.plot(rounds, mean_curve, label=titles[exp_id], color=colors[exp_id], linewidth=2.2)
-        ax3a.fill_between(
+        ax2a.plot(rounds, mean_curve, label=titles[exp_id], color=colors[exp_id], linewidth=2.2)
+        ax2a.fill_between(
             rounds, mean_curve - std_curve, mean_curve + std_curve, color=colors[exp_id], alpha=0.18
         )
 
         if exp_id in ("E6", "E4"):
             eps_curve = [h["epsilon_spent"] for h in exp_logs[0]["history"]]
-            ax3b.plot(
+            ax2b.plot(
                 rounds, eps_curve, marker=".", label=titles[exp_id], color=colors[exp_id], linewidth=2.2
             )
 
-    ax3a.set_xlabel("Federatif İletişim Turu (Round)")
-    ax3a.set_ylabel("Doğrulama (Validation) Macro-F1 (%)")
-    ax3a.set_title("(a) Federatif Eğitim Yakınsama Eğrileri (3 Tohum)", fontweight="bold")
-    ax3a.set_ylim(25, 102)
-    ax3a.legend(loc="lower right")
+    ax2a.set_xlabel("Federatif İletişim Turu (Round)")
+    ax2a.set_ylabel("Doğrulama (Validation) Macro-F1 (%)")
+    ax2a.set_title("(a) Federatif Eğitim Yakınsama Eğrileri (3 Tohum)", fontweight="bold")
+    ax2a.set_ylim(25, 102)
+    ax2a.legend(loc="lower right")
 
-    ax3b.axhline(8.0, color="#1f77b4", linestyle=":", alpha=0.7, label="Hedef $\\varepsilon_2 = 8.0$")
-    ax3b.axhline(3.0, color="#d62728", linestyle=":", alpha=0.7, label="Hedef $\\varepsilon_1 = 3.0$")
-    ax3b.set_xlabel("Federatif İletişim Turu (Round)")
-    ax3b.set_ylabel("Harcanan Kümülatif Gizlilik Bütçesi ($\\varepsilon$)")
-    ax3b.set_title("(b) Rényi DP (RDPAccountant, $\\delta=10^{-4}$) Bütçe Artışı", fontweight="bold")
-    ax3b.legend(loc="upper left")
+    ax2b.axhline(8.0, color="#1f77b4", linestyle=":", alpha=0.7, label="Hedef $\\varepsilon_2 = 8.0$")
+    ax2b.axhline(3.0, color="#d62728", linestyle=":", alpha=0.7, label="Hedef $\\varepsilon_1 = 3.0$")
+    ax2b.set_xlabel("Federatif İletişim Turu (Round)")
+    ax2b.set_ylabel("Harcanan Kümülatif Gizlilik Bütçesi ($\\varepsilon$)")
+    ax2b.set_title("(b) Rényi DP (RDPAccountant, $\\delta=10^{-4}$) Bütçe Artışı", fontweight="bold")
+    ax2b.legend(loc="upper left")
+
+    fig2.tight_layout()
+    _save_fig(fig2, "fig2_convergence_and_epsilon_curves")
+
+    # -------------------------------------------------------------------------
+    # ŞEKİL 3: DP × INT8 Kuantizasyon Etkileşim Analizi (RQ1 & RQ2)
+    # -------------------------------------------------------------------------
+    fig3, (ax3a, ax3b) = plt.subplots(1, 2, figsize=(11.0, 4.6))
+
+    regimes = ["Gizliliksiz\n(DP Yok, $\\varepsilon=\\infty$)", "Esnek DP\n($\\varepsilon_2 = 8.0$)", "Sıkı DP\n($\\varepsilon_1 = 3.0$)"]
+    fp32_ids = ["E2", "E6", "E4"]
+    int8_ids = ["E3", "E7", "E5"]
+
+    df_idx = df_summary.set_index("experiment_id")
+    fp32_size = df_idx.loc["E2", "model_size_kb"]
+    int8_size = df_idx.loc["E3", "model_size_kb"]
+    fp32_acc = [df_idx.loc[i, "acc_mean"] for i in fp32_ids]
+    fp32_acc_err = [df_idx.loc[i, "acc_std"] for i in fp32_ids]
+    int8_acc = [df_idx.loc[i, "acc_mean"] for i in int8_ids]
+    int8_acc_err = [df_idx.loc[i, "acc_std"] for i in int8_ids]
+
+    fp32_f1 = [df_idx.loc[i, "f1_mean"] for i in fp32_ids]
+    fp32_f1_err = [df_idx.loc[i, "f1_std"] for i in fp32_ids]
+    int8_f1 = [df_idx.loc[i, "f1_mean"] for i in int8_ids]
+    int8_f1_err = [df_idx.loc[i, "f1_std"] for i in int8_ids]
+
+    rx = np.arange(len(regimes))
+    ax3a.errorbar(
+        rx, fp32_acc, yerr=fp32_acc_err, marker="o", linewidth=2.2, markersize=8, capsize=5,
+        label=f"FP32 ({fp32_size:.2f} KB)", color="#1f77b4"
+    )
+    ax3a.errorbar(
+        rx, int8_acc, yerr=int8_acc_err, marker="s", linestyle="--", linewidth=2.2, markersize=8,
+        capsize=5, label=f"INT8 PTQ ({int8_size:.2f} KB)", color="#d62728"
+    )
+    ax3a.set_xticks(rx)
+    ax3a.set_xticklabels(regimes)
+    ax3a.set_ylabel("Test Accuracy (%)")
+    ax3a.set_title("(a) Gizlilik Rejimi × Kuantizasyon (Accuracy)", fontweight="bold")
+    ax3a.set_ylim(50, 98)
+    ax3a.legend(loc="upper right")
+
+    ax3b.errorbar(
+        rx, fp32_f1, yerr=fp32_f1_err, marker="o", linewidth=2.2, markersize=8, capsize=5,
+        label=f"FP32 ({fp32_size:.2f} KB)", color="#1f77b4"
+    )
+    ax3b.errorbar(
+        rx, int8_f1, yerr=int8_f1_err, marker="s", linestyle="--", linewidth=2.2, markersize=8,
+        capsize=5, label=f"INT8 PTQ ({int8_size:.2f} KB)", color="#d62728"
+    )
+    ax3b.set_xticks(rx)
+    ax3b.set_xticklabels(regimes)
+    ax3b.set_ylabel("Test Macro-F1 (%)")
+    ax3b.set_title("(b) Gizlilik Rejimi × Kuantizasyon (Macro-F1)", fontweight="bold")
+    ax3b.set_ylim(50, 98)
+    ax3b.legend(loc="upper right")
 
     fig3.tight_layout()
-    _save_fig(fig3, "fig3_convergence_and_epsilon_curves")
+    _save_fig(fig3, "fig3_dp_quantization_interaction")
 
     # -------------------------------------------------------------------------
     # ŞEKİL 4: Model Boyutu vs Doğruluk Ödünleşimi ve Sınıf Bazlı F1 Isı Haritası

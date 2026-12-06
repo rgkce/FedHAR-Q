@@ -147,6 +147,6 @@ Hem **Opacus (DP-SGD)** hem de **INT8 Kuantizasyon** ile %100 uyumlu olması iç
   - [raw_all_21_runs.csv](file:///c:/Users/rumeysagokce/Desktop/FedHAR-Q/result/tables/raw_all_21_runs.csv), [summary_mean_std.csv](file:///c:/Users/rumeysagokce/Desktop/FedHAR-Q/result/tables/summary_mean_std.csv), [summary_table_markdown.md](file:///c:/Users/rumeysagokce/Desktop/FedHAR-Q/result/tables/summary_table_markdown.md), [ieee_results_table.tex](file:///c:/Users/rumeysagokce/Desktop/FedHAR-Q/result/tables/ieee_results_table.tex).
 - **Akademik Grafikler (`paper/figures/` ve `result/plots/`):**
   - [fig1_accuracy_f1_comparison.png](file:///c:/Users/rumeysagokce/Desktop/FedHAR-Q/paper/figures/fig1_accuracy_f1_comparison.png)
-  - [fig2_dp_quantization_interaction.png](file:///c:/Users/rumeysagokce/Desktop/FedHAR-Q/paper/figures/fig2_dp_quantization_interaction.png)
-  - [fig3_convergence_and_epsilon_curves.png](file:///c:/Users/rumeysagokce/Desktop/FedHAR-Q/paper/figures/fig3_convergence_and_epsilon_curves.png)
+  - [fig2_convergence_and_epsilon_curves.png](file:///c:/Users/rumeysagokce/Desktop/FedHAR-Q/paper/figures/fig2_convergence_and_epsilon_curves.png)
+  - [fig3_dp_quantization_interaction.png](file:///c:/Users/rumeysagokce/Desktop/FedHAR-Q/paper/figures/fig3_dp_quantization_interaction.png)
   - [fig4_size_tradeoff_and_per_class_f1.png](file:///c:/Users/rumeysagokce/Desktop/FedHAR-Q/paper/figures/fig4_size_tradeoff_and_per_class_f1.png)

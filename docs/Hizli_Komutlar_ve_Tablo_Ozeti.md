@@ -55,8 +55,8 @@ python -c "import sys; sys.path.insert(0, 'code'); from experiments.export_resul
   - `ieee_results_table.tex`: IEEE konferans bildirisine doğrudan yapıştırılabilir LaTeX tablosu.
 - **Grafikler (`result/plots/` ve `paper/figures/`):**
   - `fig1_accuracy_f1_comparison.png / .pdf`
-  - `fig2_dp_quantization_interaction.png / .pdf`
-  - `fig3_convergence_and_epsilon_curves.png / .pdf`
+  - `fig2_convergence_and_epsilon_curves.png / .pdf`
+  - `fig3_dp_quantization_interaction.png / .pdf`
   - `fig4_size_tradeoff_and_per_class_f1.png / .pdf`
 - **Kaydedilen Modeller (`result/models/`):**
   - `E1_seed{42,123,999}.pt` ... `E7_seed{42,123,999}.pt` (toplam 21 model).

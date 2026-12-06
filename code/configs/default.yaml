@@ -21,7 +21,7 @@ data:
 
 model:
   architecture: "FedHAR1DCNN"
-  conv_channels: [32, 64]             # Hafif 1D-CNN evrişim filtre sayıları
+  conv_channels: [32, 64, 64]         # 3 Evrişim Bloğu filtre sayıları (Toplam 41,286 parametre)
   kernel_size: 5
   num_groups: 8                       # BatchNorm yerine Opacus (DP) uyumlu GroupNorm grup sayısı
   hidden_dim: 64
@@ -44,17 +44,19 @@ federated:
 privacy:
   # Gizlilik birimi: Örnek düzeyi (Sample-level DP-SGD, Opacus RDPAccountant)
   accountant: "rdp"
-  delta: 0.0001                       # delta = 1e-4 (< 1 / N_train)
+  delta: 0.0001                       # delta = 1e-4 (< 1 / N_train = 1 / 5879)
   max_grad_norm: 2.0                  # Örnek bazlı maksimum gradyan kırpma (clipping) eşiği C
-  dp_lr: 0.005                        # Kırpılmış DP-SGD gradyanları için öğrenme oranı
+  dp_lr: 0.005                        # Varsayılan DP-SGD öğrenme oranı
+  dp_lr_eps1: 0.008                   # E4 (ε₁ = 3.0, sıkı DP) yerel öğrenme oranı
+  dp_lr_eps2: 0.005                   # E6 (ε₂ = 8.0, esnek DP) yerel öğrenme oranı
   epsilon_1: 3.0                      # E4 ve E5 için sıkı gizlilik bütçesi hedefi (ε₁)
   epsilon_2: 8.0                      # E6 ve E7 için daha esnek gizlilik bütçesi hedefi (ε₂)
 
 quantization:
-  dtype: "int8"                       # FP32 -> INT8 dönüşümü
+  dtype: "int8"                       # FP32 -> INT8 dönüşümü (qint8 ağırlık, quint8 aktivasyon)
   method: "ptq_static"                # Post-Training Static Quantization
   calibration_batches: 20             # Aktivasyon ölçeklendirme (scale/zero_point) için kalibrasyon yığını sayısı
-  backend: "x86"                      # x86 CPU'da fbgemm/x86, ARM/Raspberry Pi'de qnnpack
+  backend: "onednn"                   # x86 CPU'da onednn, ARM/Raspberry Pi'de qnnpack otomatik seçilir
 
 benchmark:
   warmup_runs: 50                     # Gecikme ölçümü öncesi ısınma turu
