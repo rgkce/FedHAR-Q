@@ -52,6 +52,9 @@ def convert_md_to_word_with_equations(md_path: str | Path, docx_path: str | Path
 
     # Pandoc OMML dönüştürücüsünde \tag{1} yutulduğu için \qquad \text{(1)} olarak koru
     processed_md = re.sub(r"\\tag\{([^}]+)\}", r"\\qquad \\text{(\1)}", raw_md)
+    # İngilizce/Türkçe metinlerde satır içi `kod` işaretlerinin Word'de Courier/Consolas görünmesini önle
+    if "manuscript-english" in str(md_file):
+        processed_md = re.sub(r"`([^`]+)`", r"\1", processed_md)
 
     with tempfile.NamedTemporaryFile(
         mode="w", suffix=".md", encoding="utf-8", delete=False
@@ -60,7 +63,11 @@ def convert_md_to_word_with_equations(md_path: str | Path, docx_path: str | Path
         tmp_md_path = Path(tmp.name)
 
     try:
-        resource_path = f"{md_file.parent};{md_file.parent.parent / 'figures'};."
+        resource_path = (
+            f"{md_file.parent};"
+            f"{md_file.parent.parent / 'figures'};"
+            f"{md_file.parent.parent / 'figures-english'};."
+        )
         subprocess.run(
             [
                 pandoc_bin,
@@ -116,6 +123,16 @@ if __name__ == "__main__":
         ("paper/manuscript/Bolum_5_Deneysel_Sonuclar.md", "paper/manuscript/Bolum_5_Deneysel_Sonuclar.docx"),
         ("paper/manuscript/Bolum_6_ve_7_Tartisma_ve_Sinirliliklar.md", "paper/manuscript/Bolum_6_ve_7_Tartisma_ve_Sinirliliklar.docx"),
         ("paper/manuscript/Bolum_8_Sonuc_ve_Gelecek_Calismalar.md", "paper/manuscript/Bolum_8_Sonuc_ve_Gelecek_Calismalar.docx"),
+        ("paper/manuscript/Bolum_9_Kaynakca.md", "paper/manuscript/Bolum_9_Kaynakca.docx"),
+        ("paper/manuscript-english/Section_0_Title_and_Abstract.md", "paper/manuscript-english/Section_0_Title_and_Abstract.docx"),
+        ("paper/manuscript-english/Section_1_Introduction.md", "paper/manuscript-english/Section_1_Introduction.docx"),
+        ("paper/manuscript-english/Section_2_Related_Work.md", "paper/manuscript-english/Section_2_Related_Work.docx"),
+        ("paper/manuscript-english/Section_3_Methodology.md", "paper/manuscript-english/Section_3_Methodology.docx"),
+        ("paper/manuscript-english/Section_4_Experimental_Setup.md", "paper/manuscript-english/Section_4_Experimental_Setup.docx"),
+        ("paper/manuscript-english/Section_5_Experimental_Results.md", "paper/manuscript-english/Section_5_Experimental_Results.docx"),
+        ("paper/manuscript-english/Section_6_and_7_Discussion_and_Limitations.md", "paper/manuscript-english/Section_6_and_7_Discussion_and_Limitations.docx"),
+        ("paper/manuscript-english/Section_8_Conclusion_and_Future_Work.md", "paper/manuscript-english/Section_8_Conclusion_and_Future_Work.docx"),
+        ("paper/manuscript-english/Section_9_References.md", "paper/manuscript-english/Section_9_References.docx"),
     ]:
         if Path(md_p).exists():
             convert_md_to_word_with_equations(md_p, dx_p)

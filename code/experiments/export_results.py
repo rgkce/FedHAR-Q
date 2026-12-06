@@ -496,6 +496,182 @@ def generate_all_plots(logs: List[Dict[str, Any]], df_summary: pd.DataFrame) -> 
     return saved_paths
 
 
+def generate_english_plots(logs: List[Dict[str, Any]], df_summary: pd.DataFrame) -> List[Path]:
+    """
+    İngilizce bildiri (`paper/manuscript-english/`) için 4 adet yüksek çözünürlüklü
+    İngilizce etiketli akademik grafik üretir ve `paper/figures-english/` altına kaydeder.
+    """
+    sns.set_theme(style="whitegrid", context="paper", font_scale=1.15)
+    eng_fig_dir = get_path("paper/figures-english")
+    eng_fig_dir.mkdir(parents=True, exist_ok=True)
+    saved_paths: List[Path] = []
+
+    def _save_en(fig: plt.Figure, basename: str) -> None:
+        png_p = eng_fig_dir / f"{basename}.png"
+        pdf_p = eng_fig_dir / f"{basename}.pdf"
+        fig.savefig(png_p, dpi=300, bbox_inches="tight")
+        fig.savefig(pdf_p, bbox_inches="tight")
+        saved_paths.append(png_p)
+        plt.close(fig)
+
+    # Fig. 1: Accuracy and Macro-F1 Comparison
+    fig1, ax1 = plt.subplots(figsize=(10.5, 5.0))
+    x = np.arange(len(df_summary))
+    width = 0.36
+    bars1 = ax1.bar(
+        x - width / 2, df_summary["acc_mean"], width, yerr=df_summary["acc_std"],
+        capsize=4, label="Test Accuracy (%)", color="#1f77b4", edgecolor="black", alpha=0.9,
+    )
+    bars2 = ax1.bar(
+        x + width / 2, df_summary["f1_mean"], width, yerr=df_summary["f1_std"],
+        capsize=4, label="Test Macro-F1 (%)", color="#ff7f0e", edgecolor="black", alpha=0.9,
+    )
+    ax1.set_xticks(x)
+    ax1.set_xticklabels([EXPERIMENT_LABELS[e] for e in df_summary["experiment_id"]])
+    ax1.set_ylabel("Score (%)")
+    ax1.set_ylim(45, 102)
+    ax1.set_title(
+        "Test Accuracy and Macro-F1 Across Conditions E1–E7 (3-Seed Mean ± Std)",
+        fontweight="bold",
+    )
+    ax1.legend(loc="upper right", frameon=True)
+    for b in bars1:
+        h = b.get_height()
+        ax1.annotate(
+            f"{h:.1f}%", xy=(b.get_x() + b.get_width() / 2, h + 1.2),
+            ha="center", va="bottom", fontsize=8.5, fontweight="bold",
+        )
+    for b in bars2:
+        h = b.get_height()
+        ax1.annotate(
+            f"{h:.1f}%", xy=(b.get_x() + b.get_width() / 2, h + 1.2),
+            ha="center", va="bottom", fontsize=8.5,
+        )
+    _save_en(fig1, "fig1_accuracy_f1_comparison")
+
+    # Fig. 2: Federated Convergence and RDP Budget Expenditure
+    fig2, (ax2a, ax2b) = plt.subplots(1, 2, figsize=(11.5, 4.6))
+    colors = {"E2": "#2ca02c", "E6": "#1f77b4", "E4": "#d62728"}
+    titles = {
+        "E2": "E2: FL (No DP, $\\varepsilon=\\infty$)",
+        "E6": "E6: FL (DP $\\varepsilon_2=8.0, \\sigma=2.03$)",
+        "E4": "E4: FL (DP $\\varepsilon_1=3.0, \\sigma=4.39$)",
+    }
+    for exp_id in ("E2", "E6", "E4"):
+        exp_logs = [l for l in logs if l["experiment_id"] == exp_id and "history" in l]
+        if not exp_logs:
+            continue
+        rounds = [h["round"] for h in exp_logs[0]["history"]]
+        val_f1_matrix = np.array([[h["val_macro_f1"] for h in l["history"]] for l in exp_logs])
+        mean_curve = val_f1_matrix.mean(axis=0)
+        std_curve = val_f1_matrix.std(axis=0)
+        ax2a.plot(rounds, mean_curve, label=titles[exp_id], color=colors[exp_id], linewidth=2.2)
+        ax2a.fill_between(
+            rounds, mean_curve - std_curve, mean_curve + std_curve, color=colors[exp_id], alpha=0.18
+        )
+        if exp_id in ("E6", "E4"):
+            eps_curve = [h["epsilon_spent"] for h in exp_logs[0]["history"]]
+            ax2b.plot(rounds, eps_curve, marker=".", label=titles[exp_id], color=colors[exp_id], linewidth=2.2)
+
+    ax2a.set_xlabel("Communication Round")
+    ax2a.set_ylabel("Validation Macro-F1 (%)")
+    ax2a.set_title("(a) Federated Convergence Curves (3 Seeds)", fontweight="bold")
+    ax2a.set_ylim(25, 102)
+    ax2a.legend(loc="lower right")
+
+    ax2b.axhline(8.0, color="#1f77b4", linestyle=":", alpha=0.7, label="Target $\\varepsilon_2 = 8.0$")
+    ax2b.axhline(3.0, color="#d62728", linestyle=":", alpha=0.7, label="Target $\\varepsilon_1 = 3.0$")
+    ax2b.set_xlabel("Communication Round")
+    ax2b.set_ylabel("Cumulative Spent Privacy Budget ($\\varepsilon$)")
+    ax2b.set_title("(b) Rényi DP (RDPAccountant, $\\delta=10^{-4}$) Budget Growth", fontweight="bold")
+    ax2b.legend(loc="upper left")
+    fig2.tight_layout()
+    _save_en(fig2, "fig2_convergence_and_epsilon_curves")
+
+    # Fig. 3: DP x INT8 Quantization Interaction
+    fig3, (ax3a, ax3b) = plt.subplots(1, 2, figsize=(11.0, 4.6))
+    regimes = ["Non-Private\n(No DP, $\\varepsilon=\\infty$)", "Moderate DP\n($\\varepsilon_2 = 8.0$)", "Strict DP\n($\\varepsilon_1 = 3.0$)"]
+    fp32_ids = ["E2", "E6", "E4"]
+    int8_ids = ["E3", "E7", "E5"]
+    df_idx = df_summary.set_index("experiment_id")
+    fp32_size = df_idx.loc["E2", "model_size_kb"]
+    int8_size = df_idx.loc["E3", "model_size_kb"]
+    rx = np.arange(len(regimes))
+
+    ax3a.errorbar(
+        rx, [df_idx.loc[i, "acc_mean"] for i in fp32_ids], yerr=[df_idx.loc[i, "acc_std"] for i in fp32_ids],
+        marker="o", linewidth=2.2, markersize=8, capsize=5, label=f"FP32 ({fp32_size:.2f} KB)", color="#1f77b4",
+    )
+    ax3a.errorbar(
+        rx, [df_idx.loc[i, "acc_mean"] for i in int8_ids], yerr=[df_idx.loc[i, "acc_std"] for i in int8_ids],
+        marker="s", linestyle="--", linewidth=2.2, markersize=8, capsize=5, label=f"INT8 PTQ ({int8_size:.2f} KB)", color="#d62728",
+    )
+    ax3a.set_xticks(rx)
+    ax3a.set_xticklabels(regimes)
+    ax3a.set_ylabel("Test Accuracy (%)")
+    ax3a.set_title("(a) Privacy Regime × Quantization (Accuracy)", fontweight="bold")
+    ax3a.set_ylim(50, 98)
+    ax3a.legend(loc="upper right")
+
+    ax3b.errorbar(
+        rx, [df_idx.loc[i, "f1_mean"] for i in fp32_ids], yerr=[df_idx.loc[i, "f1_std"] for i in fp32_ids],
+        marker="o", linewidth=2.2, markersize=8, capsize=5, label=f"FP32 ({fp32_size:.2f} KB)", color="#1f77b4",
+    )
+    ax3b.errorbar(
+        rx, [df_idx.loc[i, "f1_mean"] for i in int8_ids], yerr=[df_idx.loc[i, "f1_std"] for i in int8_ids],
+        marker="s", linestyle="--", linewidth=2.2, markersize=8, capsize=5, label=f"INT8 PTQ ({int8_size:.2f} KB)", color="#d62728",
+    )
+    ax3b.set_xticks(rx)
+    ax3b.set_xticklabels(regimes)
+    ax3b.set_ylabel("Test Macro-F1 (%)")
+    ax3b.set_title("(b) Privacy Regime × Quantization (Macro-F1)", fontweight="bold")
+    ax3b.set_ylim(50, 98)
+    ax3b.legend(loc="upper right")
+    fig3.tight_layout()
+    _save_en(fig3, "fig3_dp_quantization_interaction")
+
+    # Fig. 4: Disk Size vs Accuracy & Per-Class F1 Heatmap
+    fig4, (ax4a, ax4b) = plt.subplots(1, 2, figsize=(12.0, 4.8), gridspec_kw={"width_ratios": [1.0, 1.35]})
+    markers = {"FP32": "o", "INT8": "D"}
+    palette = {
+        "E1": "#333333", "E2": "#2ca02c", "E3": "#2ca02c",
+        "E4": "#d62728", "E5": "#d62728", "E6": "#1f77b4", "E7": "#1f77b4",
+    }
+    for _, r in df_summary.iterrows():
+        eid = r["experiment_id"]
+        rep = r["representation"]
+        ax4a.scatter(
+            r["model_size_kb"], r["acc_mean"], s=140, marker=markers[rep],
+            color=palette[eid], edgecolor="black", zorder=5, label=f"{eid} ({rep})",
+        )
+        offset_y = 1.6 if rep == "FP32" else -3.2
+        ax4a.annotate(
+            f"{eid} ({r['acc_mean']:.1f}%)", (r["model_size_kb"], r["acc_mean"]),
+            xytext=(0, offset_y * 4), textcoords="offset points",
+            ha="center", fontsize=8.5, fontweight="bold",
+        )
+    ax4a.set_xlabel("Model Disk Size (KB)")
+    ax4a.set_ylabel("Test Accuracy (%)")
+    ax4a.set_xlim(35, 195)
+    ax4a.set_ylim(52, 99)
+    ax4a.set_title("(a) Model Size (KB) vs. Test Accuracy (%)", fontweight="bold")
+
+    act_cols = [f"f1_{name}_mean" for name in ACTIVITY_NAMES.values()]
+    short_names = ["WALK", "WALK_UP", "WALK_DN", "SITTING", "STANDING", "LAYING"]
+    heat_data = df_summary[act_cols].to_numpy()
+    sns.heatmap(
+        heat_data, annot=True, fmt=".1f", cmap="YlGnBu",
+        xticklabels=short_names, yticklabels=df_summary["experiment_id"].tolist(),
+        cbar_kws={"label": "F1 Score (%)"}, ax=ax4b, vmin=35, vmax=100,
+    )
+    ax4b.set_title("(b) Per-Activity Test F1 Scores (%)", fontweight="bold")
+    ax4b.set_ylabel("Condition ID")
+    fig4.tight_layout()
+    _save_en(fig4, "fig4_size_tradeoff_and_per_class_f1")
+
+    return saved_paths
+
+
 def generate_presentation_pptx(df_summary: pd.DataFrame) -> Path:
     """
     Fotoğraf veya ham tablo içermeyen, çalışmanın ~%75 ilerleme durumunu,
@@ -606,8 +782,12 @@ def export_all() -> pd.DataFrame:
     logs = load_all_experiment_logs()
     df_summary = generate_summary_tables(logs)
     saved_plots = generate_all_plots(logs, df_summary)
+    saved_en_plots = generate_english_plots(logs, df_summary)
     pptx_path = generate_presentation_pptx(df_summary)
-    print(f"[DIŞA AKTARIM TAMAMLANDI] {len(saved_plots)} grafik, 3 özet tablo ve PowerPoint sunumu ({pptx_path.name}) üretildi.")
+    print(
+        f"[DIŞA AKTARIM TAMAMLANDI] {len(saved_plots)} TR + {len(saved_en_plots)} EN grafik, "
+        f"3 özet tablo ve PowerPoint sunumu ({pptx_path.name}) üretildi."
+    )
     return df_summary
 
 
