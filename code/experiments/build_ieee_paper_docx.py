@@ -1,45 +1,51 @@
 r"""
-FedHAR-Q Tam IEEE A4 Konferans Bildirisi Oluşturucu (`code/experiments/build_ieee_paper_docx.py`).
+FedHAR-Q Tam IEEE A4 Konferans Bildirisi Oluşturucu — Türkçe & İngilizce (`code/experiments/build_ieee_paper_docx.py`).
 
-Bu betik, `paper/conference-template-a4.docx` resmî IEEE A4 şablonunu temel alarak
-yazılan tüm bölümleri (`Özet/Abstract`, `Bölüm I`–`VIII`, `Tablo I`–`V`, `Şekil 1`–`4` ve
-`Kaynakça [1]`–`[20]`) şablonun orijinal IEEE stilleri (`papertitle`, `Author`, `Abstract`,
-`Keywords`, `Heading1`–`5`, `BodyText`, `bulletlist`, `figurecaption`, `tablehead`,
-`references`), çift sütunlu sayfa yapısı ve gerçek Microsoft Word denklemleriyle (`OMML`)
-tek bir yayına hazır Word dosyasında (`paper/manuscript/FedHAR_Q_IEEE_A4_Bildiri.docx`) birleştirir.
+Bu betik, `paper/conference-template-a4.docx` resmî IEEE A4 çift sütunlu şablonunu temel alarak:
+1. Türkçe Tam Bildiri: `paper/manuscript/FedHAR_Q_IEEE_A4_Bildiri.docx`
+2. İngilizce Tam Bildiri: `paper/manuscript-english/FedHAR_Q_IEEE_A4_Paper_EN.docx`
+dosyalarını resmî 5 satırlık IEEE çift yazar bloğu, `10 pt Times New Roman` gövde metni,
+boş üst/alt bilgi (sayfa numarasız), gerçek Microsoft Word denklemleri (`OMML`),
+tam genişlikli IEEE tabloları (`TABLO I`–`V` / `TABLE I`–`V`) ve 600 DPI şekilleriyle üretir.
 """
 
 from __future__ import annotations
 
-import copy
 import re
 import shutil
 import subprocess
 import tempfile
 import zipfile
 from pathlib import Path
-from typing import List, Tuple
+from typing import Dict, List, Sequence, Tuple
 
 import docx
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
-from docx.shared import Inches, Mm, Pt
+from docx.shared import Inches, Pt
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 TEMPLATE_A4_PATH = ROOT_DIR / "paper" / "conference-template-a4.docx"
-MANUSCRIPT_DIR = ROOT_DIR / "paper" / "manuscript"
-FIGURES_DIR = ROOT_DIR / "paper" / "figures"
+
+TR_MANUSCRIPT_DIR = ROOT_DIR / "paper" / "manuscript"
+TR_FIGURES_DIR = ROOT_DIR / "paper" / "figures"
+TR_OUTPUT_DOCX = TR_MANUSCRIPT_DIR / "FedHAR_Q_IEEE_A4_Bildiri.docx"
+
+EN_MANUSCRIPT_DIR = ROOT_DIR / "paper" / "manuscript-english"
+EN_FIGURES_DIR = ROOT_DIR / "paper" / "figures-english"
+EN_OUTPUT_DOCX = EN_MANUSCRIPT_DIR / "FedHAR_Q_IEEE_A4_Paper_EN.docx"
+
 REFERENCES_MD_PATH = ROOT_DIR / "paper" / "references" / "IEEE_Kaynakca.md"
-OUTPUT_DOCX_PATH = MANUSCRIPT_DIR / "FedHAR_Q_IEEE_A4_Bildiri.docx"
 
 
-def prepare_transitional_template(strict_docx: Path, out_docx: Path) -> Path:
+def prepare_transitional_template(strict_docx: Path, out_docx: Path, lang: str = "tr") -> Path:
     """
     IEEE'nin Strict OOXML (`purl.oclc.org`) şablonunu tüm stilleri, numaralandırma
-    kurallarını ve sayfa ölçülerini koruyarak standart OOXML'e dönüştürür ve
-    Şekil/Tablo otomatik etiketlerini Türkçeleştirir (`Şekil 1.`, `TABLO I.`).
+    kurallarını ve sayfa ölçülerini koruyarak standart OOXML'e dönüştürür.
+    `lang='tr'` ise otomatik etiketleri `Şekil 1.` / `TABLO I.` yapar;
+    `lang='en'` ise şablonun orijinal `Fig. 1.` / `TABLE I.` etiketlerini korur.
     """
     replacements = {
         b"http://purl.oclc.org/ooxml/officeDocument/relationships": b"http://schemas.openxmlformats.org/officeDocument/2006/relationships",
@@ -57,7 +63,7 @@ def prepare_transitional_template(strict_docx: Path, out_docx: Path) -> Path:
                 if item.filename.endswith((".xml", ".rels")):
                     for k, v in replacements.items():
                         data = data.replace(k, v)
-                if item.filename == "word/numbering.xml":
+                if lang == "tr" and item.filename == "word/numbering.xml":
                     data = data.replace(b'val="Fig. %1."', b'val="\xc5\x9eekil %1."')
                     data = data.replace(b'val="TABLE %1. "', b'val="TABLO %1. "')
                 zout.writestr(item, data)
@@ -68,71 +74,55 @@ def prepare_transitional_template(strict_docx: Path, out_docx: Path) -> Path:
 def _clean_heading_text(raw: str, level: int) -> str:
     """
     IEEE şablonunda Heading1 (`I.`), Heading2 (`A.`) ve Heading3 (`1)`) otomatik
-    numaralandırıldığı için metin başındaki mükerrer numaraları ve parantez içi
-    İngilizce alt çevirileri temizler.
+    numaralandırıldığı için metin başındaki mükerrer numaraları temizler.
     """
     t = raw.strip()
     if level == 1:
-        # "I. GİRİŞ (INTRODUCTION)" -> "GİRİŞ"
         t = re.sub(r"^[IVXLCDM]+\.\s+", "", t)
         t = re.sub(r"\s*\([A-Z\s&]+\)\s*$", "", t)
     elif level == 2:
-        # "A. Alt Başlık" -> "Alt Başlık"
         t = re.sub(r"^[A-Z]\.\s+", "", t)
     elif level == 3:
-        # "1) Alt Başlık" -> "Alt Başlık"
         t = re.sub(r"^\d+\)\s+", "", t)
     return t.strip()
 
 
-def _build_combined_body_markdown() -> str:
+def _build_combined_body_markdown(manuscript_dir: Path, chapter_files: Sequence[str]) -> str:
     """Bölüm I'den Bölüm VIII'e kadar olan gövde Markdown dosyalarını temizleyip birleştirir."""
-    chapter_files = [
-        "Bolum_1_Giris.md",
-        "Bolum_2_Ilgili_Calismalar.md",
-        "Bolum_3_Yontem.md",
-        "Bolum_4_Deneysel_Kurulum.md",
-        "Bolum_5_Deneysel_Sonuclar.md",
-        "Bolum_6_ve_7_Tartisma_ve_Sinirliliklar.md",
-        "Bolum_8_Sonuc_ve_Gelecek_Calismalar.md",
-    ]
-
     out_lines: List[str] = []
 
     for fname in chapter_files:
-        raw = (MANUSCRIPT_DIR / fname).read_text(encoding="utf-8")
+        raw = (manuscript_dir / fname).read_text(encoding="utf-8")
         for line in raw.splitlines():
             s = line.strip()
             if s == "---":
                 continue
 
-            # Denklemlerde \tag{n} -> \qquad \text{(n)}
             line = re.sub(r"\\tag\{([^}]+)\}", r"\\qquad \\text{(\1)}", line)
-            # Düz metindeki gereksiz ters tırnakları (`FP32` -> FP32) temizle (IEEE görünümü)
             if not s.startswith("```"):
                 line = re.sub(r"`([^`]+)`", r"\1", line)
 
-            # Tablo başlıklarını özel işaretleyiciye çevir ki tablehead stili verelim
-            m_tbl = re.match(r"^#{3,4}\s*TABLO\s+[IVX]+\s*:\s*(.+)$", line.strip(), flags=re.IGNORECASE)
+            m_tbl = re.match(
+                r"^#{3,4}\s*(?:TABLO|TABLE)\s+[IVX]+\s*:\s*(.+)$",
+                line.strip(),
+                flags=re.IGNORECASE,
+            )
             if m_tbl:
                 out_lines.append("")
                 out_lines.append(f"MARKTABLECAPTION {m_tbl.group(1).strip()}")
                 out_lines.append("")
                 continue
 
-            # Heading 1 (# I. ...)
             if line.startswith("# "):
                 h1 = _clean_heading_text(line[2:], level=1)
                 out_lines.append(f"# {h1}")
                 continue
 
-            # Heading 2 (### A. ...)
             if line.startswith("### "):
                 h2 = _clean_heading_text(line[4:], level=2)
                 out_lines.append(f"## {h2}")
                 continue
 
-            # Heading 3 (#### 1) ...)
             if line.startswith("#### "):
                 h3 = _clean_heading_text(line[5:], level=3)
                 out_lines.append(f"### {h3}")
@@ -144,14 +134,11 @@ def _build_combined_body_markdown() -> str:
     return "\n".join(out_lines)
 
 
-def _extract_abstracts() -> Tuple[str, str, str, str]:
-    """Bolum_0_Ozet_ve_Anahtar_Kelimeler.md içinden Özet, Anahtar Kelimeler, Abstract, Index Terms çeker."""
-    text = (MANUSCRIPT_DIR / "Bolum_0_Ozet_ve_Anahtar_Kelimeler.md").read_text(encoding="utf-8")
+def _extract_tr_abstracts() -> Tuple[str, str, str, str]:
+    text = (TR_MANUSCRIPT_DIR / "Bolum_0_Ozet_ve_Anahtar_Kelimeler.md").read_text(encoding="utf-8")
     text = re.sub(r"`([^`]+)`", r"\1", text)
-
     ozet_m = re.search(r"## Özet\s+(.+?)\s+\*\*Anahtar Kelimeler—\*\*\s*(.+?)\s+---", text, flags=re.S)
     abs_m = re.search(r"## Abstract\s+(.+?)\s+\*\*Index Terms—\*\*\s*(.+)$", text.strip(), flags=re.S)
-
     ozet_txt = ozet_m.group(1).strip().replace("\n", " ") if ozet_m else ""
     kw_txt = ozet_m.group(2).strip().replace("\n", " ") if ozet_m else ""
     abs_txt = abs_m.group(1).strip().replace("\n", " ") if abs_m else ""
@@ -159,8 +146,16 @@ def _extract_abstracts() -> Tuple[str, str, str, str]:
     return ozet_txt, kw_txt, abs_txt, idx_txt
 
 
+def _extract_en_abstract() -> Tuple[str, str]:
+    text = (EN_MANUSCRIPT_DIR / "Section_0_Title_and_Abstract.md").read_text(encoding="utf-8")
+    text = re.sub(r"`([^`]+)`", r"\1", text)
+    abs_m = re.search(r"## Abstract\s+(.+?)\s+\*\*Index Terms—\*\*\s*(.+)$", text.strip(), flags=re.S)
+    abs_txt = abs_m.group(1).strip().replace("\n", " ") if abs_m else ""
+    idx_txt = abs_m.group(2).strip().replace("\n", " ") if abs_m else ""
+    return abs_txt, idx_txt
+
+
 def _extract_references_list() -> List[str]:
-    """IEEE_Kaynakca.md içinden [1]..[20] referans metinlerini çeker."""
     raw = REFERENCES_MD_PATH.read_text(encoding="utf-8")
     refs: List[str] = []
     for line in raw.splitlines():
@@ -172,11 +167,10 @@ def _extract_references_list() -> List[str]:
 
 
 def _make_sectPr_xml(num_cols: int, top_pt: float = 54.0, is_continuous: bool = True) -> OxmlElement:
-    """IEEE A4 (595.30 x 841.90 pt) için 1 veya 2 sütunlu Bölüm Sonu (sectPr) XML nesnesi üretir."""
     top_twips = int(round(top_pt * 20))
-    bottom_twips = 1440     # 72 pt = 25.4 mm
-    lr_twips = 907 if num_cols == 2 else 893  # 45.35 pt / 44.65 pt (~16 mm)
-    col_attr = f'w:num="2" w:space="360"' if num_cols == 2 else 'w:space="720"'
+    bottom_twips = 1440
+    lr_twips = 907 if num_cols == 2 else 893
+    col_attr = 'w:num="2" w:space="360"' if num_cols == 2 else 'w:space="720"'
     type_xml = '<w:type w:val="continuous"/>' if is_continuous else ""
 
     xml_str = f"""
@@ -191,7 +185,6 @@ def _make_sectPr_xml(num_cols: int, top_pt: float = 54.0, is_continuous: bool = 
 
 
 def _insert_section_break_paragraph_before(elem: OxmlElement, num_cols_ending: int, top_pt: float = 54.0) -> None:
-    """Verilen XML elemanının hemen öncesine `num_cols_ending` sütunlu kesintisiz bölüm sonu paragrafı ekler."""
     p = OxmlElement("w:p")
     pPr = OxmlElement("w:pPr")
     spacing = parse_xml(f'<w:spacing {nsdecls("w")} w:before="0" w:after="0" w:line="20" w:lineRule="exact"/>')
@@ -201,11 +194,74 @@ def _insert_section_break_paragraph_before(elem: OxmlElement, num_cols_ending: i
     elem.addprevious(p)
 
 
+def _insert_ieee_two_author_table_at_paragraph(
+    doc: docx.Document,
+    anchor_para: docx.text.paragraph.Paragraph,
+    authors: Sequence[Dict[str, str]],
+) -> None:
+    """
+    Resmî IEEE konferans şablonundaki 5 satırlık yan yana çift yazar bloğunu
+    kenarlıksız (borderless), ortalanmış 2 sütunlu tablo olarak başlığın hemen altına yerleştirir:
+      Satır 1: Yazar Adı Soyadı (11 pt Times New Roman, normal)
+      Satır 2: Bölüm Adı (10 pt Times New Roman, italik)
+      Satır 3: Kurum / Üniversite Adı (10 pt Times New Roman, italik)
+      Satır 4: Şehir, Ülke (10 pt Times New Roman, normal)
+      Satır 5: E-posta veya ORCID (10 pt Times New Roman, normal)
+    """
+    tbl = doc.add_table(rows=1, cols=len(authors))
+    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    tbl_pr = tbl._tbl.tblPr
+
+    for old_w in tbl_pr.findall(qn("w:tblW")):
+        tbl_pr.remove(old_w)
+    tbl_pr.append(parse_xml(f'<w:tblW {nsdecls("w")} w:w="5000" w:type="pct"/>'))
+
+    for old_b in tbl_pr.findall(qn("w:tblBorders")):
+        tbl_pr.remove(old_b)
+    borders_none = f"""
+    <w:tblBorders {nsdecls('w')}>
+      <w:top w:val="none"/>
+      <w:left w:val="none"/>
+      <w:bottom w:val="none"/>
+      <w:right w:val="none"/>
+      <w:insideH w:val="none"/>
+      <w:insideV w:val="none"/>
+    </w:tblBorders>
+    """
+    tbl_pr.append(parse_xml(borders_none))
+
+    for col_idx, info in enumerate(authors):
+        cell = tbl.cell(0, col_idx)
+        tcPr = cell._tc.get_or_add_tcPr()
+        tcPr.append(parse_xml(f'<w:tcW {nsdecls("w")} w:w="{int(5000 / len(authors))}" w:type="pct"/>'))
+
+        lines_spec = [
+            (info["name"], 11.0, False),
+            (info["dept"], 10.0, True),
+            (info["org"], 10.0, True),
+            (info["city_country"], 10.0, False),
+            (info["email"], 10.0, False),
+        ]
+        for l_idx, (line_txt, f_pt, is_italic) in enumerate(lines_spec):
+            p = cell.paragraphs[0] if l_idx == 0 else cell.add_paragraph()
+            p.style = doc.styles["Author"] if "Author" in doc.styles else doc.styles["Normal"]
+            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            p.paragraph_format.space_before = Pt(6 if l_idx == 0 else 0)
+            p.paragraph_format.space_after = Pt(8 if l_idx == len(lines_spec) - 1 else 1)
+            run = p.add_run(line_txt)
+            run.font.name = "Times New Roman"
+            run.font.size = Pt(f_pt)
+            run.italic = is_italic
+            run.bold = False
+
+    # Tabloyu belgenin sonundan alıp anchor_para'nın tam yerine taşı ve anchor_para'yı sil
+    anchor_para._p.addprevious(tbl._tbl)
+    anchor_para._p.getparent().remove(anchor_para._p)
+
+
 def _style_ieee_table(table: docx.table.Table) -> None:
-    """Tabloya akademik IEEE üç-çizgi (üst, başlık altı, en alt) kenarlığı ve 8pt Times New Roman uygular."""
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     tbl_pr = table._tbl.tblPr
-    # Genişlik %100 (5000 pct)
     for old_w in tbl_pr.findall(qn("w:tblW")):
         tbl_pr.remove(old_w)
     tbl_pr.append(parse_xml(f'<w:tblW {nsdecls("w")} w:w="5000" w:type="pct"/>'))
@@ -225,7 +281,6 @@ def _style_ieee_table(table: docx.table.Table) -> None:
     tbl_pr.append(parse_xml(borders_xml))
 
     for r_idx, row in enumerate(table.rows):
-        # Satırın sayfa ortasında bölünmesini engelle
         trPr = row._tr.get_or_add_trPr()
         trPr.append(parse_xml(f'<w:cantSplit {nsdecls("w")}/>'))
         if r_idx == 0:
@@ -249,8 +304,7 @@ def _style_ieee_table(table: docx.table.Table) -> None:
                         run.bold = True
 
 
-def _resize_inline_images(doc: docx.Document, max_width_inches: float = 6.75) -> None:
-    """Belgedeki gömülü şekilleri sayfa genişliğine (en-boy oranını koruyarak) ölçekler."""
+def _resize_inline_images(doc: docx.Document, max_width_inches: float = 6.65) -> None:
     max_emu = int(Inches(max_width_inches))
     for shape in doc.inline_shapes:
         if shape.width > 0 and shape.height > 0:
@@ -259,59 +313,57 @@ def _resize_inline_images(doc: docx.Document, max_width_inches: float = 6.75) ->
             shape.height = int(max_emu * ratio)
 
 
-def build_full_ieee_a4_paper(double_blind: bool = True) -> Path:
+def _render_ieee_a4_document(
+    lang: str,
+    title_text: str,
+    authors: Sequence[Dict[str, str]],
+    abstract_blocks: Sequence[Tuple[str, str]],
+    manuscript_dir: Path,
+    figures_dir: Path,
+    chapter_files: Sequence[str],
+    ref_heading: str,
+    output_docx: Path,
+) -> Path:
     pandoc_bin = shutil.which("pandoc")
     if not pandoc_bin:
         raise RuntimeError("Sistemde 'pandoc' bulunamadı!")
 
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp_path = Path(tmpdir)
-        ref_docx = prepare_transitional_template(TEMPLATE_A4_PATH, tmp_path / "ieee_a4_ref.docx")
+        ref_docx = prepare_transitional_template(
+            TEMPLATE_A4_PATH, tmp_path / f"ieee_a4_ref_{lang}.docx", lang=lang
+        )
 
-        # Şablonun içindeki örnek metinleri temizleyip sadece stil/numaralandırma kabuğunu referans yap
         clean_ref = docx.Document(str(ref_docx))
         body_el = clean_ref._body._body
         for child in list(body_el):
             if not child.tag.endswith("}sectPr"):
                 body_el.remove(child)
-        clean_ref_path = tmp_path / "ieee_a4_clean_ref.docx"
+        clean_ref_path = tmp_path / f"ieee_a4_clean_ref_{lang}.docx"
         clean_ref.save(str(clean_ref_path))
 
-        # Başlık + Özet + Gövde + Kaynakçayı tek Markdown akışında oluşturup Pandoc ile OMML denklemli üret
-        ozet_txt, kw_txt, abs_txt, idx_txt = _extract_abstracts()
-        body_md = _build_combined_body_markdown()
+        body_md = _build_combined_body_markdown(manuscript_dir, chapter_files)
         refs_list = _extract_references_list()
 
         full_md_lines = [
-            "MARKTITLE Federatif İnsan Aktivite Tanımada Diferansiyel Gizlilik ve Kuantizasyonun Birlikte Etkisi",
+            f"MARKTITLE {title_text}",
             "",
-            "MARKSUBTITLE Evaluating the Joint Impact of Differential Privacy and Quantization on Federated Human Activity Recognition",
+            "MARKAUTHORBLOCK",
+            "",
+            "MARKHEADEREND",
             "",
         ]
-        if not double_blind:
-            full_md_lines.extend(
-                [
-                    "MARKAUTHOR Yazar Adı Soyadı",
-                    "",
-                    "MARKAFFIL Bölüm, Kurum, Şehir, Ülke — e-posta@kurum.edu.tr",
-                    "",
-                ]
-            )
+        for abs_line, kw_line in abstract_blocks:
+            full_md_lines.append(f"MARKABSTRACT {abs_line}")
+            full_md_lines.append("")
+            full_md_lines.append(f"MARKKEYWORDS {kw_line}")
+            full_md_lines.append("")
+
         full_md_lines.extend(
             [
-                "MARKHEADEREND",
-                "",
-                f"MARKOZET **Özet—**{ozet_txt}",
-                "",
-                f"MARKKEYWORDS **Anahtar Kelimeler—**{kw_txt}",
-                "",
-                f"MARKABSTRACT **Abstract—**{abs_txt}",
-                "",
-                f"MARKINDEXTERMS **Index Terms—**{idx_txt}",
-                "",
                 body_md,
                 "",
-                "MARKREFHEADING KAYNAKÇA",
+                f"MARKREFHEADING {ref_heading}",
                 "",
             ]
         )
@@ -319,11 +371,11 @@ def build_full_ieee_a4_paper(double_blind: bool = True) -> Path:
             full_md_lines.append(f"MARKREFITEM {r_item}")
             full_md_lines.append("")
 
-        full_md_path = tmp_path / "full_paper.md"
+        full_md_path = tmp_path / f"full_paper_{lang}.md"
         full_md_path.write_text("\n".join(full_md_lines), encoding="utf-8")
 
-        raw_out_docx = tmp_path / "raw_rendered.docx"
-        resource_path = f"{MANUSCRIPT_DIR};{FIGURES_DIR};{ROOT_DIR}"
+        raw_out_docx = tmp_path / f"raw_rendered_{lang}.docx"
+        resource_path = f"{manuscript_dir};{figures_dir};{ROOT_DIR}"
         subprocess.run(
             [
                 pandoc_bin,
@@ -342,7 +394,6 @@ def build_full_ieee_a4_paper(double_blind: bool = True) -> Path:
             check=True,
         )
 
-        # Şimdi tüm paragraf stillerini, çift sütunlu IEEE akışını ve tam genişlikli tablo/şekil kesmelerini uygula
         doc = docx.Document(str(raw_out_docx))
 
         def _strip_prefix_token(p: docx.text.paragraph.Paragraph, token: str) -> None:
@@ -359,6 +410,7 @@ def build_full_ieee_a4_paper(double_blind: bool = True) -> Path:
                     run.text = run.text.lstrip()
                     return
 
+        author_anchor_para = None
         header_end_para = None
         figure_paras: List[docx.text.paragraph.Paragraph] = []
 
@@ -369,24 +421,15 @@ def build_full_ieee_a4_paper(double_blind: bool = True) -> Path:
             if txt.startswith("MARKTITLE"):
                 _strip_prefix_token(p, "MARKTITLE")
                 p.style = doc.styles["paper title"]
-            elif txt.startswith("MARKSUBTITLE"):
-                _strip_prefix_token(p, "MARKSUBTITLE")
-                p.style = doc.styles["paper subtitle"]
-            elif txt.startswith("MARKAUTHOR"):
-                _strip_prefix_token(p, "MARKAUTHOR")
-                p.style = doc.styles["Author"]
-            elif txt.startswith("MARKAFFIL"):
-                _strip_prefix_token(p, "MARKAFFIL")
-                p.style = doc.styles["Affiliation"]
+            elif txt == "MARKAUTHORBLOCK":
+                author_anchor_para = p
             elif txt == "MARKHEADEREND":
                 header_end_para = p
-            elif txt.startswith("MARKOZET") or txt.startswith("MARKABSTRACT"):
-                token = "MARKOZET" if txt.startswith("MARKOZET") else "MARKABSTRACT"
-                _strip_prefix_token(p, token)
+            elif txt.startswith("MARKABSTRACT"):
+                _strip_prefix_token(p, "MARKABSTRACT")
                 p.style = doc.styles["Abstract"]
-            elif txt.startswith("MARKKEYWORDS") or txt.startswith("MARKINDEXTERMS"):
-                token = "MARKKEYWORDS" if txt.startswith("MARKKEYWORDS") else "MARKINDEXTERMS"
-                _strip_prefix_token(p, token)
+            elif txt.startswith("MARKKEYWORDS"):
+                _strip_prefix_token(p, "MARKKEYWORDS")
                 p.style = doc.styles["Keywords"]
             elif txt.startswith("MARKTABLECAPTION"):
                 _strip_prefix_token(p, "MARKTABLECAPTION")
@@ -403,10 +446,10 @@ def build_full_ieee_a4_paper(double_blind: bool = True) -> Path:
                 p.style = doc.styles["Heading 2"]
             elif sname in ("Heading 3", "heading 3"):
                 p.style = doc.styles["Heading 3"]
-            elif re.match(r"^Şekil\s+\d+\s*[.:]", txt):
+            elif re.match(r"^(?:Şekil|Fig\.)\s+\d+\s*[.:]", txt):
                 p.style = doc.styles["figure caption"]
                 for run in p.runs:
-                    run.text = re.sub(r"^Şekil\s*\d+\s*[.:]\s*", "", run.text)
+                    run.text = re.sub(r"^(?:Şekil|Fig\.)\s*\d+\s*[.:]\s*", "", run.text)
                 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             else:
                 has_drawing = len(p._p.findall(".//" + qn("w:drawing"))) > 0
@@ -428,42 +471,47 @@ def build_full_ieee_a4_paper(double_blind: bool = True) -> Path:
         # 1. Başlık bloğunun hemen sonunda 1 sütunlu bölümü kapatıp 2 sütunlu IEEE gövdesini başlat
         if header_end_para is not None:
             pPr = header_end_para._p.get_or_add_pPr()
-            pPr.append(_make_sectPr_xml(num_cols=1, top_pt=27.0, is_continuous=True))
+            pPr.append(_make_sectPr_xml(num_cols=1, top_pt=36.0, is_continuous=True))
             for r in header_end_para.runs:
                 r.text = ""
 
-        # 2. Geniş IEEE tablolarını (Tablo I..V) tam sayfa genişliğinde (table*) göstermek için
-        #    tablo başlığından önce 2 sütunu kapatıp 1 sütun aç, tablodan sonra 1 sütunu kapatıp 2 sütuna dön!
-        for tbl in doc.tables:
+        # 2. Veri tablolarını (Tablo I..V / Table I..V) biçimlendir (Yazar tablosunu eklemeden ÖNCE!)
+        for tbl in list(doc.tables):
             _style_ieee_table(tbl)
             tbl_el = tbl._tbl
             prev_el = tbl_el.getprevious()
             anchor_before = prev_el if prev_el is not None else tbl_el
             _insert_section_break_paragraph_before(anchor_before, num_cols_ending=2)
-            # Tablonun hemen sonrasına 1 sütunu bitiren kesme ekle
             p_after = OxmlElement("w:p")
             pPr_after = OxmlElement("w:pPr")
-            pPr_after.append(parse_xml(f'<w:spacing {nsdecls("w")} w:before="0" w:after="60" w:line="20" w:lineRule="exact"/>'))
+            pPr_after.append(
+                parse_xml(f'<w:spacing {nsdecls("w")} w:before="0" w:after="60" w:line="20" w:lineRule="exact"/>')
+            )
             pPr_after.append(_make_sectPr_xml(num_cols=1, top_pt=54.0, is_continuous=True))
             p_after.append(pPr_after)
             tbl_el.addnext(p_after)
 
-        # 3. Geniş çift panelli şekilleri (Şekil 1..4) tam genişlikli IEEE figure* olarak yerleştir
+        # 3. Şimdi kenarlıksız 5 satırlık IEEE çift yazar bloğunu başlığın altına ekle
+        if author_anchor_para is not None and authors:
+            _insert_ieee_two_author_table_at_paragraph(doc, author_anchor_para, authors)
+
+        # 4. Şekilleri (Şekil 1..4 / Fig. 1..4) tam genişlikli IEEE figure* olarak yerleştir
         _resize_inline_images(doc, max_width_inches=6.65)
         for fp in figure_paras:
             fp_el = fp._p
             _insert_section_break_paragraph_before(fp_el, num_cols_ending=2)
             next_el = fp_el.getnext()
-            # Eğer hemen altındaki paragraf figure caption ise kesmeyi caption'dan sonraya koy
             end_el = next_el if next_el is not None else fp_el
             p_after = OxmlElement("w:p")
             pPr_after = OxmlElement("w:pPr")
-            pPr_after.append(parse_xml(f'<w:spacing {nsdecls("w")} w:before="0" w:after="60" w:line="20" w:lineRule="exact"/>'))
+            pPr_after.append(
+                parse_xml(f'<w:spacing {nsdecls("w")} w:before="0" w:after="60" w:line="20" w:lineRule="exact"/>')
+            )
             pPr_after.append(_make_sectPr_xml(num_cols=1, top_pt=54.0, is_continuous=True))
             p_after.append(pPr_after)
             end_el.addnext(p_after)
 
-        # 4. Belgenin en sonundaki ana sectPr'yi 2 sütunlu IEEE A4 yap ve tüm header/footer alanlarını boşalt
+        # 5. Ana sectPr'yi 2 sütunlu IEEE A4 yap ve tüm header/footer alanlarını boş bırak
         final_sect = doc._body._body.find(qn("w:sectPr"))
         if final_sect is not None:
             doc._body._body.replace(final_sect, _make_sectPr_xml(num_cols=2, top_pt=54.0, is_continuous=True))
@@ -474,12 +522,99 @@ def build_full_ieee_a4_paper(double_blind: bool = True) -> Path:
             for fp in sec.footer.paragraphs:
                 fp.text = ""
 
-        OUTPUT_DOCX_PATH.parent.mkdir(parents=True, exist_ok=True)
-        doc.save(str(OUTPUT_DOCX_PATH))
+        output_docx.parent.mkdir(parents=True, exist_ok=True)
+        doc.save(str(output_docx))
 
-    return OUTPUT_DOCX_PATH
+    return output_docx
+
+
+def build_full_turkish_paper() -> Path:
+    ozet_txt, kw_txt, abs_txt, idx_txt = _extract_tr_abstracts()
+    authors_tr = [
+        {
+            "name": "Rümeysa Gökçe",
+            "dept": "Bilgisayar Mühendisliği Bölümü",
+            "org": "Süleyman Demirel Üniversitesi",
+            "city_country": "Şehir, Türkiye",
+            "email": "e-posta@sdu.edu.tr",
+        },
+        {
+            "name": "İkinci Yazar Adı Soyadı",
+            "dept": "Bilgisayar Mühendisliği Bölümü",
+            "org": "Süleyman Demirel Üniversitesi",
+            "city_country": "Şehir, Türkiye",
+            "email": "ikinci.yazar@sdu.edu.tr",
+        },
+    ]
+    tr_chapters = [
+        "Bolum_1_Giris.md",
+        "Bolum_2_Ilgili_Calismalar.md",
+        "Bolum_3_Yontem.md",
+        "Bolum_4_Deneysel_Kurulum.md",
+        "Bolum_5_Deneysel_Sonuclar.md",
+        "Bolum_6_ve_7_Tartisma_ve_Sinirliliklar.md",
+        "Bolum_8_Sonuc_ve_Gelecek_Calismalar.md",
+    ]
+    return _render_ieee_a4_document(
+        lang="tr",
+        title_text="Federatif İnsan Aktivite Tanımada Diferansiyel Gizlilik ve Kuantizasyonun Birlikte Etkisi",
+        authors=authors_tr,
+        abstract_blocks=[
+            (f"**Özet—**{ozet_txt}", f"**Anahtar Kelimeler—**{kw_txt}"),
+            (f"**Abstract—**{abs_txt}", f"**Index Terms—**{idx_txt}"),
+        ],
+        manuscript_dir=TR_MANUSCRIPT_DIR,
+        figures_dir=TR_FIGURES_DIR,
+        chapter_files=tr_chapters,
+        ref_heading="KAYNAKÇA",
+        output_docx=TR_OUTPUT_DOCX,
+    )
+
+
+def build_full_english_paper() -> Path:
+    abs_txt, idx_txt = _extract_en_abstract()
+    authors_en = [
+        {
+            "name": "Rümeysa Gökçe",
+            "dept": "Department of Computer Engineering",
+            "org": "Süleyman Demirel University",
+            "city_country": "City, Turkey",
+            "email": "email@sdu.edu.tr",
+        },
+        {
+            "name": "Second Author Name Surname",
+            "dept": "Department of Computer Engineering",
+            "org": "Süleyman Demirel University",
+            "city_country": "City, Turkey",
+            "email": "second.author@sdu.edu.tr",
+        },
+    ]
+    en_chapters = [
+        "Section_1_Introduction.md",
+        "Section_2_Related_Work.md",
+        "Section_3_Methodology.md",
+        "Section_4_Experimental_Setup.md",
+        "Section_5_Experimental_Results.md",
+        "Section_6_and_7_Discussion_and_Limitations.md",
+        "Section_8_Conclusion_and_Future_Work.md",
+    ]
+    return _render_ieee_a4_document(
+        lang="en",
+        title_text="Evaluating the Joint Impact of Differential Privacy and Quantization on Federated Human Activity Recognition",
+        authors=authors_en,
+        abstract_blocks=[
+            (f"**Abstract—**{abs_txt}", f"**Index Terms—**{idx_txt}"),
+        ],
+        manuscript_dir=EN_MANUSCRIPT_DIR,
+        figures_dir=EN_FIGURES_DIR,
+        chapter_files=en_chapters,
+        ref_heading="REFERENCES",
+        output_docx=EN_OUTPUT_DOCX,
+    )
 
 
 if __name__ == "__main__":
-    out = build_full_ieee_a4_paper()
-    print(f"[OK] Tam IEEE A4 Bildirisi Oluşturuldu: {out}")
+    tr_out = build_full_turkish_paper()
+    print(f"[OK] Tam Türkçe IEEE A4 Bildirisi Oluşturuldu: {tr_out}")
+    en_out = build_full_english_paper()
+    print(f"[OK] Tam İngilizce IEEE A4 Bildirisi Oluşturuldu: {en_out}")
