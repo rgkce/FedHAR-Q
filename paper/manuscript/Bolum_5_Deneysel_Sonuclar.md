@@ -24,7 +24,7 @@ Tablo IV ve Şekil 1 incelendiğinde, 17 eğitim katılımcısının verisini te
 
 ---
 
-![Şekil 1: E1–E7 deney koşullarında Test Accuracy ve Macro-F1 karşılaştırması (3 tohum ortalama ± standart sapma).](../figures/fig1_accuracy_f1_comparison.png)
+![Şekil 1. E1–E7 deney koşullarında Test Accuracy ve Macro-F1 karşılaştırması (3 tohum ortalama ± standart sapma).](../figures/fig1_accuracy_f1_comparison.png)
 
 Merkezi model (`E1`) ile gizliliksiz federatif model (`E2`) arasındaki $3,65$ puanlık doğruluk farkının kaynağı Tablo V'teki sınıf bazlı sonuçlarda açıkça görülmektedir: Dinamik aktivitelerde (`WALKING: %97,97`, `WALKING_UPSTAIRS: %92,72`, `WALKING_DOWNSTAIRS: %93,35`) ve yatay uzanma duruşunda (`LAYING: %98,48`) federatif model merkezi modelle eşdeğer başarım sergilerken; fark büyük ölçüde katılımcılar arası kemer eğim açısı heterojenliğine (*Non-IID*) duyarlı olan `SITTING` (`%85,21` $\rightarrow$ `%77,42`) ve `STANDING` (`%89,00` $\rightarrow$ `%80,63`) sınıflarından kaynaklanmaktadır. İletişim maliyeti açısından `E2` modeli tur başına $5,355\text{ MB}$ olmak üzere $30$ tur sonunda toplam **$160,64\text{ MB}$** parametre trafiği üretmiştir.
 
@@ -36,7 +36,7 @@ Federatif öğrenme sürecine örnek düzeyi `DP-SGD` eklendiğinde (**RQ1**), g
 
 Buna karşın gizlilik bütçesi **`E4` ($\varepsilon_1 = 3,0, \delta = 10^{-4}$)** düzeyine sıkılaştırıldığında, gerekli Gauss gürültü çarpanı $\sigma = 4,3911$'e (gürültü varyansı $\sigma^2$ bakımından `E6`'nın yaklaşık $4,67$ katına) yükselmiş ve $30.$ tur sonunda harcanan bütçe $\varepsilon = 3,00$ olmuştur. Bu yüksek gürültü enjeksiyonu test doğruluğunu **`%70,92 ± 7,55`** (`Macro-F1: %68,91 ± 8,62`) seviyesine düşürmüş ve tohumlar arası standart sapmayı $\pm 0,74$'ten $\pm 7,55$'e genişletmiştir.
 
-![Şekil 2: (a) Federatif iletişim turları boyunca doğrulama Macro-F1 yakınsama eğrileri ve (b) RDPAccountant üzerinden kümülatif gizlilik bütçesi (ε) artışı.](../figures/fig2_convergence_and_epsilon_curves.png)
+![Şekil 2. (a) Federatif iletişim turları boyunca doğrulama Macro-F1 yakınsama eğrileri ve (b) RDPAccountant üzerinden kümülatif gizlilik bütçesi (ε) artışı.](../figures/fig2_convergence_and_epsilon_curves.png)
 
 Şekil 2(a)'daki yakınsama eğrileri incelendiğinde, gizliliksiz `E2` modelinin ilk $5$ tur içinde `%96` üzerinde doğrulama Macro-F1 değerine ulaşıp yatay seyrettiği; buna karşın `E6` ($\varepsilon_2 = 8,0$) modelinin gürültülü gradyanlar altında ilk $15$ turda kademeli bir öznitelik öğrenimi gerçekleştirdikten sonra $20$–$30.$ turlar arasında `%85`–`%90` doğrulama bandına yükseldiği görülmektedir. `E4` ($\varepsilon_1 = 3,0$) ise daha yavaş ve yüksek varyanslı bir yakınsama sergilemektedir. Şekil 2(b), Rényi DP muhasebecisinin (`RDPAccountant`) kümülatif $\varepsilon$ artışını alt-doğrusal (*sub-linear*) biçimde sınırladığını ve her iki koşulun da $30.$ turda hedef gizlilik eşiklerine ($\varepsilon_1 = 3,0$ ve $\varepsilon_2 = 8,0$) tam isabetle ulaştığını doğrulamaktadır.
 
@@ -50,7 +50,7 @@ Buna karşın gizlilik bütçesi **`E4` ($\varepsilon_1 = 3,0, \delta = 10^{-4}$
 * **Esnek DP Rejimi (`E6` $\rightarrow$ `E7`, $\varepsilon_2 = 8,0$):** `DP-SGD` gürültüsüyle eğitilmiş `E6` modeli `INT8` formatına kuantize edildiğinde (`E7`), doğrulukta düşüş yaşanmamış; aksine ortalama Test Accuracy `%81,23`'ten **`%81,34`'e ($\Delta\text{Acc} = +0,11$ puan)**, Macro-F1 ise `%80,91`'den **`%81,05`'e ($\Delta\text{F1} = +0,14$ puan)** yükselmiş ve tohumlar arası standart sapma $\pm 3,22$'den $\pm 2,99$'a gerilemiştir.
 * **Sıkı DP Rejimi (`E4` $\rightarrow$ `E5`, $\varepsilon_1 = 3,0$):** Yüksek gürültülü `E4` modelinin kuantizasyonunda (`E5`) dahi doğruluk farkı yalnızca $\Delta\text{Acc} = -0,51$ puan (`%70,92` $\rightarrow$ `%70,41`) düzeyinde sınırlı kalmıştır.
 
-![Şekil 3: Farklı gizlilik rejimlerinde FP32 ve INT8 PTQ modellerin (a) Test Accuracy ve (b) Test Macro-F1 etkileşim eğrileri.](../figures/fig3_dp_quantization_interaction.png)
+![Şekil 3. Farklı gizlilik rejimlerinde FP32 ve INT8 PTQ modellerin (a) Test Accuracy ve (b) Test Macro-F1 etkileşim eğrileri.](../figures/fig3_dp_quantization_interaction.png)
 
 Şekil 3(a) ve 3(b)'de `FP32` (düz çizgi) ve `INT8` (kesikli çizgi) profillerinin tüm gizlilik rejimleri boyunca üst üste çakışması, 8-bit ağırlık ve aktivasyon ayrıklaştırmasının diferansiyel gizlilik gürültüsüyle birleştiğinde yıkıcı bir hata birikimine yol açmadığını deneysel olarak kanıtlamaktadır.
 
@@ -76,6 +76,6 @@ Uç cihaz dağıtımı perspektifinden model boyutu, bellek kullanımı ve çık
 
 ---
 
-![Şekil 4: (a) Model disk boyutu (KB) ile Test Accuracy (%) ödünleşimi ve (b) altı aktivite sınıfı bazında ortalama F1 ısı haritası.](../figures/fig4_size_tradeoff_and_per_class_f1.png)
+![Şekil 4. (a) Model disk boyutu (KB) ile Test Accuracy (%) ödünleşimi ve (b) altı aktivite sınıfı bazında ortalama F1 ısı haritası.](../figures/fig4_size_tradeoff_and_per_class_f1.png)
 
 Son olarak Tablo V ve Şekil 4(b)'deki ısı haritası, diferansiyel gizlilik gürültüsünün fiziksel aktivite sınıfları üzerinde seçici bir etkiye sahip olduğunu ortaya koymaktadır: Statik duruş sınıfları olan `LAYING` (`%97,63`–`%98,48`), `STANDING` (`%80,36`–`%80,66`) ve `SITTING` (`%72,93`–`%77,42`) en sıkı gizlilik bütçesinde (`E4/E5`, $\varepsilon_1 = 3,0$) dahi yüksek kararlılığını korurken; yüksek frekanslı zamansal adım örüntülerine dayanan üç dinamik yürüyüş alt sınıfı (`WALKING`, `WALKING_UPSTAIRS`, `WALKING_DOWNSTAIRS`) $\varepsilon_1 = 3,0$ gürültüsü altında `%48`–`%60` bandına gerileyip $\varepsilon_2 = 8,0$ (`E6/E7`) rejiminde yeniden `%72`–`%82` bandına toparlanmaktadır.

@@ -21,6 +21,7 @@ import tempfile
 from pathlib import Path
 
 import docx
+from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Pt
@@ -52,9 +53,8 @@ def convert_md_to_word_with_equations(md_path: str | Path, docx_path: str | Path
 
     # Pandoc OMML dönüştürücüsünde \tag{1} yutulduğu için \qquad \text{(1)} olarak koru
     processed_md = re.sub(r"\\tag\{([^}]+)\}", r"\\qquad \\text{(\1)}", raw_md)
-    # İngilizce/Türkçe metinlerde satır içi `kod` işaretlerinin Word'de Courier/Consolas görünmesini önle
-    if "manuscript-english" in str(md_file):
-        processed_md = re.sub(r"`([^`]+)`", r"\1", processed_md)
+    # Metinlerde satır içi `kod` işaretlerinin Word'de Courier/Consolas görünmesini önle (IEEE Times New Roman)
+    processed_md = re.sub(r"`([^`]+)`", r"\1", processed_md)
 
     with tempfile.NamedTemporaryFile(
         mode="w", suffix=".md", encoding="utf-8", delete=False
@@ -87,16 +87,37 @@ def convert_md_to_word_with_equations(md_path: str | Path, docx_path: str | Path
         if tmp_md_path.exists():
             tmp_md_path.unlink()
 
-    # IEEE Times New Roman ve Tablo Biçimlendirmesi
+    # IEEE 10pt Times New Roman, boş üst/alt bilgi ve Tablo/Şekil Biçimlendirmesi
     doc = docx.Document(str(out_file))
+
+    for sec in doc.sections:
+        for hp in sec.header.paragraphs:
+            hp.text = ""
+        for fp in sec.footer.paragraphs:
+            fp.text = ""
 
     normal_style = doc.styles["Normal"]
     normal_style.font.name = "Times New Roman"
-    normal_style.font.size = Pt(11)
+    normal_style.font.size = Pt(10)
 
     for p in doc.paragraphs:
+        txt = p.text.strip()
+        is_fig_cap = bool(re.match(r"^(?:Şekil|Fig\.)\s+\d+\.", txt))
+        is_tbl_cap = bool(re.match(r"^(?:TABLO|TABLE)\s+[IVX]+\s*:", txt))
+        has_drawing = len(p._p.findall(".//" + qn("w:drawing"))) > 0
+        has_disp_math = len(p._p.findall(".//" + qn("m:oMathPara"))) > 0
+
+        if is_fig_cap or is_tbl_cap or has_drawing or has_disp_math:
+            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+
         for run in p.runs:
             run.font.name = "Times New Roman"
+            if is_fig_cap or is_tbl_cap:
+                run.font.size = Pt(8)
+                if is_tbl_cap:
+                    run.bold = True
+            elif p.style and p.style.name in ("Normal", "Body Text", "First Paragraph", "Compact"):
+                run.font.size = Pt(10)
 
     for tbl in doc.tables:
         _set_table_borders(tbl)
@@ -105,7 +126,7 @@ def convert_md_to_word_with_equations(md_path: str | Path, docx_path: str | Path
                 for p in cell.paragraphs:
                     for run in p.runs:
                         run.font.name = "Times New Roman"
-                        run.font.size = Pt(9.5)
+                        run.font.size = Pt(8)
                         if r_idx == 0:
                             run.bold = True
 

@@ -259,7 +259,7 @@ def _resize_inline_images(doc: docx.Document, max_width_inches: float = 6.75) ->
             shape.height = int(max_emu * ratio)
 
 
-def build_full_ieee_a4_paper() -> Path:
+def build_full_ieee_a4_paper(double_blind: bool = True) -> Path:
     pandoc_bin = shutil.which("pandoc")
     if not pandoc_bin:
         raise RuntimeError("Sistemde 'pandoc' bulunamadı!")
@@ -283,29 +283,38 @@ def build_full_ieee_a4_paper() -> Path:
         refs_list = _extract_references_list()
 
         full_md_lines = [
-            "MARKTITLE Federated İnsan Aktivite Tanımada Diferansiyel Gizlilik ve Kuantizasyonun Birlikte Etkisi",
+            "MARKTITLE Federatif İnsan Aktivite Tanımada Diferansiyel Gizlilik ve Kuantizasyonun Birlikte Etkisi",
             "",
             "MARKSUBTITLE Evaluating the Joint Impact of Differential Privacy and Quantization on Federated Human Activity Recognition",
             "",
-            "MARKAUTHOR Rumeysa Gökçe",
-            "",
-            "MARKAFFIL Bilgisayar Mühendisliği Bölümü, Üniversite Adı, Şehir, Türkiye — e-posta@universite.edu.tr",
-            "",
-            "MARKHEADEREND",
-            "",
-            f"MARKOZET **Özet—**{ozet_txt}",
-            "",
-            f"MARKKEYWORDS **Anahtar Kelimeler—**{kw_txt}",
-            "",
-            f"MARKABSTRACT **Abstract—**{abs_txt}",
-            "",
-            f"MARKINDEXTERMS **Index Terms—**{idx_txt}",
-            "",
-            body_md,
-            "",
-            "MARKREFHEADING KAYNAKÇA",
-            "",
         ]
+        if not double_blind:
+            full_md_lines.extend(
+                [
+                    "MARKAUTHOR Yazar Adı Soyadı",
+                    "",
+                    "MARKAFFIL Bölüm, Kurum, Şehir, Ülke — e-posta@kurum.edu.tr",
+                    "",
+                ]
+            )
+        full_md_lines.extend(
+            [
+                "MARKHEADEREND",
+                "",
+                f"MARKOZET **Özet—**{ozet_txt}",
+                "",
+                f"MARKKEYWORDS **Anahtar Kelimeler—**{kw_txt}",
+                "",
+                f"MARKABSTRACT **Abstract—**{abs_txt}",
+                "",
+                f"MARKINDEXTERMS **Index Terms—**{idx_txt}",
+                "",
+                body_md,
+                "",
+                "MARKREFHEADING KAYNAKÇA",
+                "",
+            ]
+        )
         for r_item in refs_list:
             full_md_lines.append(f"MARKREFITEM {r_item}")
             full_md_lines.append("")
@@ -394,10 +403,10 @@ def build_full_ieee_a4_paper() -> Path:
                 p.style = doc.styles["Heading 2"]
             elif sname in ("Heading 3", "heading 3"):
                 p.style = doc.styles["Heading 3"]
-            elif re.match(r"^Şekil\s+\d+\s*:", txt):
+            elif re.match(r"^Şekil\s+\d+\s*[.:]", txt):
                 p.style = doc.styles["figure caption"]
                 for run in p.runs:
-                    run.text = re.sub(r"^Şekil\s*\d+\s*:\s*", "", run.text)
+                    run.text = re.sub(r"^Şekil\s*\d+\s*[.:]\s*", "", run.text)
                 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             else:
                 has_drawing = len(p._p.findall(".//" + qn("w:drawing"))) > 0
@@ -412,6 +421,9 @@ def build_full_ieee_a4_paper() -> Path:
                     p.style = doc.styles["bullet list"]
                 elif txt:
                     p.style = doc.styles["Body Text"]
+                    for run in p.runs:
+                        run.font.name = "Times New Roman"
+                        run.font.size = Pt(10)
 
         # 1. Başlık bloğunun hemen sonunda 1 sütunlu bölümü kapatıp 2 sütunlu IEEE gövdesini başlat
         if header_end_para is not None:
@@ -451,10 +463,16 @@ def build_full_ieee_a4_paper() -> Path:
             p_after.append(pPr_after)
             end_el.addnext(p_after)
 
-        # 4. Belgenin en sonundaki ana sectPr'yi 2 sütunlu IEEE A4 yap
+        # 4. Belgenin en sonundaki ana sectPr'yi 2 sütunlu IEEE A4 yap ve tüm header/footer alanlarını boşalt
         final_sect = doc._body._body.find(qn("w:sectPr"))
         if final_sect is not None:
             doc._body._body.replace(final_sect, _make_sectPr_xml(num_cols=2, top_pt=54.0, is_continuous=True))
+
+        for sec in doc.sections:
+            for hp in sec.header.paragraphs:
+                hp.text = ""
+            for fp in sec.footer.paragraphs:
+                fp.text = ""
 
         OUTPUT_DOCX_PATH.parent.mkdir(parents=True, exist_ok=True)
         doc.save(str(OUTPUT_DOCX_PATH))

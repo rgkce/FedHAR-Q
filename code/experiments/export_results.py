@@ -240,7 +240,7 @@ def generate_all_plots(logs: List[Dict[str, Any]], df_summary: pd.DataFrame) -> 
     Bildiri için 4 adet yüksek çözünürlüklü akademik grafik üretir ve hem
     `result/plots/` hem de `paper/figures/` altına kaydeder.
     """
-    sns.set_theme(style="whitegrid", context="paper", font_scale=1.15)
+    sns.set_theme(style="whitegrid", context="paper", font_scale=1.25)
     plots_dir = get_path("result/plots")
     paper_fig_dir = get_path("paper/figures")
     plots_dir.mkdir(parents=True, exist_ok=True)
@@ -252,8 +252,10 @@ def generate_all_plots(logs: List[Dict[str, Any]], df_summary: pd.DataFrame) -> 
         for folder in (plots_dir, paper_fig_dir):
             png_p = folder / f"{basename}.png"
             pdf_p = folder / f"{basename}.pdf"
-            fig.savefig(png_p, dpi=300, bbox_inches="tight")
+            eps_p = folder / f"{basename}.eps"
+            fig.savefig(png_p, dpi=600, bbox_inches="tight")
             fig.savefig(pdf_p, bbox_inches="tight")
+            fig.savefig(eps_p, format="eps", bbox_inches="tight")
             if folder == plots_dir:
                 saved_paths.append(png_p)
         plt.close(fig)
@@ -305,7 +307,7 @@ def generate_all_plots(logs: List[Dict[str, Any]], df_summary: pd.DataFrame) -> 
             xy=(b.get_x() + b.get_width() / 2, h + 1.2),
             ha="center",
             va="bottom",
-            fontsize=8.5,
+            fontsize=9.5,
             fontweight="bold",
         )
     for b in bars2:
@@ -315,7 +317,7 @@ def generate_all_plots(logs: List[Dict[str, Any]], df_summary: pd.DataFrame) -> 
             xy=(b.get_x() + b.get_width() / 2, h + 1.2),
             ha="center",
             va="bottom",
-            fontsize=8.5,
+            fontsize=9.5,
         )
 
     _save_fig(fig1, "fig1_accuracy_f1_comparison")
@@ -460,7 +462,7 @@ def generate_all_plots(logs: List[Dict[str, Any]], df_summary: pd.DataFrame) -> 
             xytext=(0, offset_y * 4),
             textcoords="offset points",
             ha="center",
-            fontsize=8.5,
+            fontsize=9.5,
             fontweight="bold",
         )
 
@@ -501,7 +503,7 @@ def generate_english_plots(logs: List[Dict[str, Any]], df_summary: pd.DataFrame)
     İngilizce bildiri (`paper/manuscript-english/`) için 4 adet yüksek çözünürlüklü
     İngilizce etiketli akademik grafik üretir ve `paper/figures-english/` altına kaydeder.
     """
-    sns.set_theme(style="whitegrid", context="paper", font_scale=1.15)
+    sns.set_theme(style="whitegrid", context="paper", font_scale=1.25)
     eng_fig_dir = get_path("paper/figures-english")
     eng_fig_dir.mkdir(parents=True, exist_ok=True)
     saved_paths: List[Path] = []
@@ -509,8 +511,10 @@ def generate_english_plots(logs: List[Dict[str, Any]], df_summary: pd.DataFrame)
     def _save_en(fig: plt.Figure, basename: str) -> None:
         png_p = eng_fig_dir / f"{basename}.png"
         pdf_p = eng_fig_dir / f"{basename}.pdf"
-        fig.savefig(png_p, dpi=300, bbox_inches="tight")
+        eps_p = eng_fig_dir / f"{basename}.eps"
+        fig.savefig(png_p, dpi=600, bbox_inches="tight")
         fig.savefig(pdf_p, bbox_inches="tight")
+        fig.savefig(eps_p, format="eps", bbox_inches="tight")
         saved_paths.append(png_p)
         plt.close(fig)
 
@@ -539,13 +543,13 @@ def generate_english_plots(logs: List[Dict[str, Any]], df_summary: pd.DataFrame)
         h = b.get_height()
         ax1.annotate(
             f"{h:.1f}%", xy=(b.get_x() + b.get_width() / 2, h + 1.2),
-            ha="center", va="bottom", fontsize=8.5, fontweight="bold",
+            ha="center", va="bottom", fontsize=9.5, fontweight="bold",
         )
     for b in bars2:
         h = b.get_height()
         ax1.annotate(
             f"{h:.1f}%", xy=(b.get_x() + b.get_width() / 2, h + 1.2),
-            ha="center", va="bottom", fontsize=8.5,
+            ha="center", va="bottom", fontsize=9.5,
         )
     _save_en(fig1, "fig1_accuracy_f1_comparison")
 
@@ -648,7 +652,7 @@ def generate_english_plots(logs: List[Dict[str, Any]], df_summary: pd.DataFrame)
         ax4a.annotate(
             f"{eid} ({r['acc_mean']:.1f}%)", (r["model_size_kb"], r["acc_mean"]),
             xytext=(0, offset_y * 4), textcoords="offset points",
-            ha="center", fontsize=8.5, fontweight="bold",
+            ha="center", fontsize=9.5, fontweight="bold",
         )
     ax4a.set_xlabel("Model Disk Size (KB)")
     ax4a.set_ylabel("Test Accuracy (%)")

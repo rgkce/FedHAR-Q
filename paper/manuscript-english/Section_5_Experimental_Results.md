@@ -22,7 +22,7 @@ As shown in Table IV and Fig. 1, training `FedHAR1DCNN` centrally on pooled data
 
 ---
 
-![Fig. 1: Test Accuracy and Macro-F1 across conditions E1–E7 (mean ± standard deviation over three seeds).](../figures-english/fig1_accuracy_f1_comparison.png)
+![Fig. 1. Test Accuracy and Macro-F1 across conditions E1–E7 (mean ± standard deviation over three seeds).](../figures-english/fig1_accuracy_f1_comparison.png)
 
 Where does the 3.65-point gap between `E1` and `E2` come from? Table V gives a clear answer. On dynamic locomotion (`WALKING`: $97.97\%$, `WALKING_UPSTAIRS`: $92.72\%$, `WALKING_DOWNSTAIRS`: $93.35\%$) and horizontal `LAYING` ($98.48\%$), the federated model matches the centralized baseline almost point for point. Nearly all of the drop concentrates in `SITTING` ($85.21\% \rightarrow 77.42\%$) and `STANDING` ($89.00\% \rightarrow 80.63\%$), two classes whose static waist-belt tilt varies noticeably from person to person. Over 30 rounds ($5.355\text{ MB}$ per round), `E2` exchanges $160.64\text{ MB}$ of total parameter traffic.
 
@@ -32,15 +32,15 @@ Enabling local sample-level `DP-SGD` (*RQ1*) introduces a sharp, non-linear priv
 
 Tightening the budget to $\varepsilon_1 = 3.0$ in `E4` raises the required noise multiplier to $\sigma = 4.3911$—increasing the per-coordinate noise variance $\sigma^2$ by roughly $4.67\times$ relative to `E6`—and expends $\varepsilon = 3.00$ at round 30. That heavier perturbation pulls test accuracy down to $70.92 \pm 7.55\%$ (Macro-F1: $68.91 \pm 8.62\%$) while widening inter-seed standard deviation from $\pm 0.74\%$ (`E2`) to $\pm 7.55\%$.
 
-![Fig. 2: (a) Validation Macro-F1 convergence across 30 communication rounds and (b) cumulative privacy expenditure (ε) tracked via RDPAccountant.](../figures-english/fig2_convergence_and_epsilon_curves.png)
+![Fig. 2. (a) Validation Macro-F1 convergence across 30 communication rounds and (b) cumulative privacy expenditure (ε) tracked via RDPAccountant.](../figures-english/fig2_convergence_and_epsilon_curves.png)
 
-Fig. 2(a) traces validation Macro-F1 across the 30 federated rounds. Non-private `E2` climbs past $96\%$ validation Macro-F1 within the first five rounds and plateaus cleanly. Under moderate noise (`E6`), learning progresses steadily over the first 15 rounds before settling into the $85\%$–$90\%$ validation band between rounds 20 and 30. Under strict noise (`E4`), trajectories remain slower and noticeably noisier across seeds. Meanwhile, Fig. 2(b) shows sub-linear growth of cumulative $\varepsilon$ under `RDPAccountant`, hitting the intended ceilings ($\varepsilon_1 = 3.0$ and $\varepsilon_2 = 8.0$) right at round 30.
+Figure 2(a) traces validation Macro-F1 across the 30 federated rounds. Non-private `E2` climbs past $96\%$ validation Macro-F1 within the first five rounds and plateaus cleanly. Under moderate noise (`E6`), learning progresses steadily over the first 15 rounds before settling into the $85\%$–$90\%$ validation band between rounds 20 and 30. Under strict noise (`E4`), trajectories remain slower and noticeably noisier across seeds. Meanwhile, Fig. 2(b) shows sub-linear growth of cumulative $\varepsilon$ under `RDPAccountant`, hitting the intended ceilings ($\varepsilon_1 = 3.0$ and $\varepsilon_2 = 8.0$) right at round 30.
 
 ### C. Interaction Between `INT8` Quantization and `DP-SGD` (`E3`, `E5`, `E7` — RQ2)
 
-Fig. 3 examines our second question (*RQ2*): whether post-training `FP32` $\rightarrow$ `INT8` conversion behaves differently once weights carry `DP-SGD` noise. Across all three privacy regimes, quantization preserves model utility cleanly. In the non-private pair (`E2` $\rightarrow$ `E3`), mean test accuracy shifts from $90.02\%$ to $89.97\%$ ($\Delta\text{Acc} = -0.05$ points) and Macro-F1 moves from $90.10\%$ to $90.05\%$ ($\Delta\text{F1} = -0.05$ points). Under strict privacy (`E4` $\rightarrow$ `E5`, $\varepsilon_1 = 3.0$), quantizing heavily perturbed weights changes mean accuracy by only $-0.51$ points ($70.92\% \rightarrow 70.41\%$). Even more interesting, at moderate privacy (`E6` $\rightarrow$ `E7`, $\varepsilon_2 = 8.0$), `INT8` conversion causes zero degradation: mean test accuracy edges up from $81.23\%$ to $81.34\%$ ($\Delta\text{Acc} = +0.11$ points), Macro-F1 rises from $80.91\%$ to $81.05\%$ ($\Delta\text{F1} = +0.14$ points), and seed standard deviation tightens from $\pm 3.22\%$ to $\pm 2.99\%$.
+Figure 3 examines our second question (*RQ2*): whether post-training `FP32` $\rightarrow$ `INT8` conversion behaves differently once weights carry `DP-SGD` noise. Across all three privacy regimes, quantization preserves model utility cleanly. In the non-private pair (`E2` $\rightarrow$ `E3`), mean test accuracy shifts from $90.02\%$ to $89.97\%$ ($\Delta\text{Acc} = -0.05$ points) and Macro-F1 moves from $90.10\%$ to $90.05\%$ ($\Delta\text{F1} = -0.05$ points). Under strict privacy (`E4` $\rightarrow$ `E5`, $\varepsilon_1 = 3.0$), quantizing heavily perturbed weights changes mean accuracy by only $-0.51$ points ($70.92\% \rightarrow 70.41\%$). Even more interesting, at moderate privacy (`E6` $\rightarrow$ `E7`, $\varepsilon_2 = 8.0$), `INT8` conversion causes zero degradation: mean test accuracy edges up from $81.23\%$ to $81.34\%$ ($\Delta\text{Acc} = +0.11$ points), Macro-F1 rises from $80.91\%$ to $81.05\%$ ($\Delta\text{F1} = +0.14$ points), and seed standard deviation tightens from $\pm 3.22\%$ to $\pm 2.99\%$.
 
-![Fig. 3: Interaction curves comparing FP32 and INT8 PTQ models across privacy regimes for (a) Test Accuracy and (b) Test Macro-F1.](../figures-english/fig3_dp_quantization_interaction.png)
+![Fig. 3. Interaction curves comparing FP32 and INT8 PTQ models across privacy regimes for (a) Test Accuracy and (b) Test Macro-F1.](../figures-english/fig3_dp_quantization_interaction.png)
 
 In both panels of Fig. 3, the dashed `INT8` curve tracks the solid `FP32` curve almost identically across every privacy level, ruling out destructive error accumulation between continuous Gaussian gradient noise and 8-bit static rounding.
 
@@ -64,6 +64,6 @@ Table IV and Fig. 4(a) summarize edge efficiency (*RQ3*). Static `INT8` quantiza
 
 ---
 
-![Fig. 4: (a) Model disk size (KB) vs. Test Accuracy (%) trade-off and (b) per-activity mean F1 heatmap across E1–E7.](../figures-english/fig4_size_tradeoff_and_per_class_f1.png)
+![Fig. 4. (a) Model disk size (KB) vs. Test Accuracy (%) trade-off and (b) per-activity mean F1 heatmap across E1–E7.](../figures-english/fig4_size_tradeoff_and_per_class_f1.png)
 
 Finally, Table V and the heatmap in Fig. 4(b) expose a striking split across movement categories under DP noise. Static postures—`LAYING` ($97.63\%$–$98.48\%$), `STANDING` ($80.36\%$–$80.66\%$), and `SITTING` ($72.93\%$–$77.42\%$)—barely budge even under strict privacy (`E4`/`E5`, $\varepsilon_1 = 3.0$). Dynamic gait classes (`WALKING`, `WALKING_UPSTAIRS`, `WALKING_DOWNSTAIRS`), by contrast, drop into the $48\%$–$60\%$ F1 range at $\varepsilon_1 = 3.0$ before rebounding to $72\%$–$82\%$ once noise is relaxed to $\varepsilon_2 = 8.0$ (`E6`/`E7`).
