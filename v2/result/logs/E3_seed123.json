@@ -1,0 +1,110 @@
+{
+  "experiment_id": "E3",
+  "source_experiment_id": "E2",
+  "training_mode": "Federated (FedAvg)",
+  "privacy": "None",
+  "privacy_unit": null,
+  "accountant": null,
+  "epsilon_target": null,
+  "epsilon_spent": null,
+  "epsilon_spent_at_best_round": null,
+  "delta": null,
+  "noise_multiplier": null,
+  "max_grad_norm": null,
+  "representation": "INT8",
+  "quantization_method": "Post-Training Static Quantization (PTQ)",
+  "calibration_source": "val_proxy",
+  "calibration_note": "Disjoint 4-subject public/proxy validation split (zero access to D_train or D_test; strict DP post-processing, \u0394\u03b5=0)",
+  "strict_dp_post_processing": true,
+  "additional_epsilon_cost": 0.0,
+  "quantization_backend": "onednn",
+  "seed": 123,
+  "fp32_accuracy": 89.24,
+  "fp32_macro_f1": 89.31,
+  "accuracy_drop_pct": 0.03,
+  "macro_f1_drop_pct": 0.03,
+  "fp32_model_size_kb": 167.3,
+  "compression_ratio": 2.8,
+  "loss": 0.5678,
+  "accuracy": 89.21,
+  "macro_f1": 89.28,
+  "per_class_f1": {
+    "WALKING": 96.25,
+    "WALKING_UPSTAIRS": 91.12,
+    "WALKING_DOWNSTAIRS": 91.7,
+    "SITTING": 78.05,
+    "STANDING": 81.23,
+    "LAYING": 97.32
+  },
+  "confusion_matrix": [
+    [
+      462,
+      0,
+      33,
+      1,
+      0,
+      0
+    ],
+    [
+      2,
+      426,
+      43,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      420,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      10,
+      0,
+      377,
+      104,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      97,
+      435,
+      0
+    ],
+    [
+      0,
+      28,
+      0,
+      0,
+      0,
+      509
+    ]
+  ],
+  "dynamic_static_breakdown": {
+    "dynamic_exact_recall_pct": 94.3,
+    "dynamic_intra_block_confusion_pct": 5.62,
+    "dynamic_to_static_leakage_pct": 0.07,
+    "static_exact_recall_pct": 84.68,
+    "static_intra_block_confusion_pct": 12.88,
+    "static_to_dynamic_leakage_pct": 2.44
+  },
+  "num_samples": 2947,
+  "model_size_kb": 59.8,
+  "latency_mean_ms": 1.4925,
+  "latency_std_ms": 0.1184,
+  "latency_median_ms": 1.4618,
+  "latency_p95_ms": 1.7609,
+  "model_serialized_kb": 59.85,
+  "activation_Buffer_kb": 130.1,
+  "peak_inference_footprint_kb": 189.95,
+  "python_tracemalloc_peak_kb": 3.69,
+  "single_model_payload_kb": 59.8,
+  "per_round_comm_mb": 5.355,
+  "total_comm_mb": 160.64
+}

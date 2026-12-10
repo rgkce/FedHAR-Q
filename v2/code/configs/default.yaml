@@ -1,0 +1,68 @@
+# ============================================================================
+# FedHAR-Q v2: Revize Konfigürasyon Dosyası (5 Tohum, Saf Post-Processing PTQ,
+# İstemci Bazlı Epsilon Doğrulaması ve Tüm Koşullar İçin Confusion Matrix)
+# ============================================================================
+
+project:
+  name: "FedHAR-Q-v2"
+  version: "2.0"
+  description: "Evaluating the Joint Impact of Differential Privacy and Quantization on Federated HAR (v2 Revision)"
+  seeds: [42, 123, 999, 2024, 777]    # 5 bağımsız rastgele tohum (7 × 5 = 35 koşu)
+  device: "cpu"                       # Adil gecikme (latency) ve INT8 CPU karşılaştırması için
+
+data:
+  dataset_name: "UCI_HAR"
+  raw_dir: "../dataset/raw"           # Kök dizindeki ortak salt-okunur UCI HAR verisi
+  processed_dir: "dataset/processed"
+  in_channels: 9                      # body_acc (x,y,z), body_gyro (x,y,z), total_acc (x,y,z)
+  seq_len: 128                        # 2.56 saniye pencere (50 Hz)
+  num_classes: 6                      # WALKING, WALKING_UPSTAIRS, WALKING_DOWNSTAIRS, SITTING, STANDING, LAYING
+  val_subjects_count: 4               # 21 eğitim kişisinin 17'si Train, 4'ü Validation/Proxy (Test: 9 kişi sabit)
+  batch_size: 64
+  eval_batch_size: 128
+
+model:
+  architecture: "FedHAR1DCNN"
+  conv_channels: [32, 64, 64]         # 3 Evrişim Bloğu filtre sayıları (Toplam 41,286 parametre)
+  kernel_size: 5
+  num_groups: 8                       # BatchNorm yerine Opacus (DP) uyumlu GroupNorm grup sayısı
+  hidden_dim: 64
+  dropout: 0.2
+
+centralized:
+  epochs: 30
+  lr: 0.001
+  weight_decay: 0.0001
+
+federated:
+  strategy: "FedAvg"
+  num_clients: 17                     # Her eğitim katılımcısı (subject) kendi verisiyle 1 istemci (doğal Non-IID)
+  fraction_fit: 1.0                   # Her turda tüm istemciler katılır
+  num_rounds: 30                      # Federatif iletişim turu (round) sayısı
+  local_epochs: 2                     # Her istemcinin tur başına yerel eğitim epoch sayısı
+  lr: 0.002
+  weight_decay: 0.0001
+
+privacy:
+  # Gizlilik birimi: Örnek düzeyi (Sample-level DP-SGD, Opacus Poisson Subsampling + RDPAccountant)
+  accountant: "rdp"
+  poisson_sampling: true              # Opacus DPDataLoader ile tam teorik Poisson alt-örnekleme uyumu
+  delta: 0.0001                       # delta = 1e-4 (<< min_k (1 / n_k) = 1 / 408 = 2.45e-3 ve < 1 / 5879)
+  max_grad_norm: 2.0                  # Örnek bazlı maksimum gradyan kırpma (clipping) eşiği C
+  dp_lr: 0.005                        # Varsayılan DP-SGD öğrenme oranı
+  dp_lr_eps1: 0.008                   # E4 (ε₁ = 3.0, sıkı DP) yerel öğrenme oranı
+  dp_lr_eps2: 0.005                   # E6 (ε₂ = 8.0, ılımlı DP) yerel öğrenme oranı
+  epsilon_1: 3.0                      # E4 ve E5 için sıkı gizlilik bütçesi hedefi (ε₁)
+  epsilon_2: 8.0                      # E6 ve E7 için ılımlı gizlilik bütçesi hedefi (ε₂)
+
+quantization:
+  dtype: "int8"                       # FP32 -> INT8 dönüşümü (qint8 ağırlık, quint8 aktivasyon)
+  method: "ptq_static"                # Post-Training Static Quantization
+  calibration_source: "val_proxy"     # Gizli D_train'e dokunmayan ayrık 4 kişilik D_val vekil kalibrasyonu (saf post-processing, Δε=0)
+  calibration_batches: 20             # Aktivasyon ölçeklendirme için kalibrasyon yığını sayısı
+  backend: "onednn"                   # x86 CPU'da onednn, ARM/Raspberry Pi'de qnnpack otomatik seçilir
+
+benchmark:
+  warmup_runs: 50                     # Gecikme ölçümü öncesi ısınma turu
+  timed_runs: 500                     # Ortalama çıkarım gecikmesi (ms) için tekrar sayısı
+  latency_batch_size: 1               # Tekil örnek (gerçek zamanlı akış) çıkarım gecikmesi

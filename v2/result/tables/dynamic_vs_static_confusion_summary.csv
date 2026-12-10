@@ -1,0 +1,8 @@
+experiment_id,privacy,representation,n_seeds,total_test_predictions,dynamic_exact_recall_mean,dynamic_exact_recall_std,dynamic_intra_confusion_mean,dynamic_to_static_leakage_mean,static_exact_recall_mean,static_exact_recall_std,static_intra_confusion_mean,static_to_dynamic_leakage_mean,pooled_dynamic_exact_recall_pct,pooled_dynamic_intra_block_confusion_pct,pooled_dynamic_to_static_leakage_pct,pooled_static_exact_recall_pct,pooled_static_intra_block_confusion_pct,pooled_static_to_dynamic_leakage_pct
+E1,None,FP32,5,14735,96.55,1.01,3.43,0.01,90.73,1.57,8.55,0.72,96.55,3.43,0.01,90.73,8.55,0.72
+E2,None,FP32,5,14735,95.61,1.31,4.26,0.13,85.05,0.32,13.12,1.84,95.62,4.25,0.13,85.05,13.12,1.83
+E3,None,INT8,5,14735,95.61,1.31,4.26,0.13,85.08,0.42,13.08,1.85,95.62,4.25,0.13,85.08,13.08,1.85
+E4,DP-SGD (eps=3.0),FP32,5,14735,56.16,9.92,42.88,0.95,85.8,0.84,13.46,0.74,56.16,42.88,0.95,85.79,13.46,0.74
+E5,DP-SGD (eps=3.0),INT8,5,14735,54.62,9.56,44.5,0.88,85.8,0.73,13.43,0.77,54.62,44.5,0.88,85.79,13.44,0.77
+E6,DP-SGD (eps=8.0),FP32,5,14735,70.84,6.66,27.44,1.72,85.35,1.25,13.4,1.25,70.84,27.44,1.72,85.35,13.4,1.26
+E7,DP-SGD (eps=8.0),INT8,5,14735,70.3,6.73,28.04,1.66,85.33,1.24,13.42,1.24,70.3,28.05,1.66,85.33,13.42,1.24

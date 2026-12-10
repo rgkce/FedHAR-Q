@@ -1,0 +1,19 @@
+% FedHAR-Q v2 IEEE Konferans Bildirisi Ana Sonuç Tablosu (5 Tohum)
+\begin{table*}[htbp]
+\centering
+\caption{UCI HAR Test Kümesi Üzerinde Diferansiyel Gizlilik ve INT8 Kuantizasyon Sonuçları (5 Tohum Ortalama $\pm$ Std)}
+\label{tab:main_results_v2}
+\begin{tabular}{llcccccccccc}
+\hline
+\textbf{Kod} & \textbf{Eğitim} & \textbf{Gizlilik} & $\boldsymbol{\varepsilon}$ ($\delta=10^{-4}$) & $\boldsymbol{\sigma}$ & \textbf{Temsil} & \textbf{Accuracy (\%)} & \textbf{Macro-F1 (\%)} & \textbf{Boyut (KB)} & \textbf{Bellek (KB)} & \textbf{Gecikme (ms)} & \textbf{İletişim (MB)} \\
+\hline
+E1 & Centralized & None & $\infty$ & - & FP32 & $93.47 \pm 1.04$ & $93.45 \pm 1.04$ & 167.30 & 327.64 & $0.342 \pm 0.060$ & 0.00 \\
+E2 & Federated (FedAvg) & None & $\infty$ & - & FP32 & $90.02 \pm 0.78$ & $90.11 \pm 0.81$ & 167.30 & 327.64 & $0.348 \pm 0.059$ & 160.64 \\
+E3 & Federated (FedAvg) & None & $\infty$ & - & INT8 & $90.04 \pm 0.83$ & $90.13 \pm 0.86$ & 59.80 & 189.95 & $1.488 \pm 0.174$ & 160.64 \\
+E4 & Federated (FedAvg) & DP-SGD (eps=3.0) & $3.00$ & 4.39 & FP32 & $71.85 \pm 4.78$ & $68.83 \pm 7.26$ & 167.30 & 327.64 & $0.386 \pm 0.028$ & 160.64 \\
+E5 & Federated (FedAvg) & DP-SGD (eps=3.0) & $3.00$ & 4.39 & INT8 & $71.12 \pm 4.57$ & $67.75 \pm 7.13$ & 59.80 & 189.95 & $1.625 \pm 0.170$ & 160.64 \\
+E6 & Federated (FedAvg) & DP-SGD (eps=8.0) & $7.99$ & 2.03 & FP32 & $78.52 \pm 3.46$ & $77.20 \pm 4.76$ & 167.30 & 327.64 & $0.371 \pm 0.024$ & 160.64 \\
+E7 & Federated (FedAvg) & DP-SGD (eps=8.0) & $7.99$ & 2.03 & INT8 & $78.26 \pm 3.42$ & $76.90 \pm 4.84$ & 59.80 & 189.95 & $1.591 \pm 0.064$ & 160.64 \\
+\hline
+\end{tabular}
+\end{table*}
