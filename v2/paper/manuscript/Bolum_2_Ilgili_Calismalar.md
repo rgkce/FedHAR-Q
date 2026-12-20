@@ -32,28 +32,13 @@ Tablo I'de özetlendiği üzere mevcut literatür iki ayrı uçta yoğunlaşmı�
 
 ---
 
-### TABLO I: İLGİLİ LİTERATÜRÜN VE ÇALIŞMAMIZIN KARŞILAŞTIRMALI ÖZETİ
+### TABLO I: İLGİLİ LİTERATÜR GRUPLARI VE ÇALIŞMAMIZIN KARŞILAŞTIRMALI ÖZETİ
 
-| Çalışma | Yıl | Uygulama Alanı / Veri Kümesi | Model Mimarisi | Federatif Öğrenme (FL) | Diferansiyel Gizlilik (DP) | Kuantizasyon Türü ve Odağı |
-| :--- | :---: | :--- | :--- | :---: | :---: | :--- |
-| Anguita vd. [1] | 2013 | HAR (UCI HAR) | MC-SVM (561 Öznitelik) | Hayır (Merkezi) | Hayır | Yok (`FP32`) |
-| Sarkar vd. [2] | 2023 | HAR (UCI HAR, CWT) | Spatial Attention 2D-CNN + GA | Hayır (Merkezi) | Hayır | Yok (`FP32`) |
-| Raja Sekaran vd. [3] | 2024 | HAR (UCI HAR Ham Sinyal) | Hibrit TCN-GRU (`183K` param.) | Hayır (Merkezi) | Hayır | Yok (`FP32`) |
-| Aouedi vd. [4] | 2024 | HAR & FL Taksonomisi | Tarama (Survey) | Evet (HFL/VFL) | Kavramsal Tartışma | Kavramsal (Açık Problem) |
-| McMahan vd. [5] | 2017 | Görüntü & Dil (MNIST, Shakespeare) | CNN, 2NN, LSTM | Evet (`FedAvg`) | Hayır | Yok (`FP32`) |
-| Kairouz vd. [6] | 2021 | FL Açık Problemler | Monografi / Tarama | Evet | Evet (Bölüm 4) | Evet (DP×Quant Trilemması) |
-| Albogamy [7] | 2025 | IoMT HAR (UCI HAR, HARTH) | 1D-CNN + LSTM-GRU (`PEN`) | Evet (Weighted FedAvg) | Hayır | Yok (`FP32`) |
-| Beutel vd. [8] | 2020 | FL Sistem Altyapısı (HAR, CIFAR) | Çerçeve (`Flower`) | Evet (`Flower`) | Hayır | Yok (`FP32`) |
-| Abadi vd. [9] | 2016 | Görüntü (MNIST, CIFAR-10) | Derin CNN / PCA | Hayır (Merkezi) | Evet (`DP-SGD`, Moments Acc.) | Yok (`FP32`) |
-| Mironov [10] | 2017 | Kuramsal Gizlilik Muhasebesi | Analitik Çerçeve | — | Evet (`Rényi DP - RDP`) | Yok |
-| McMahan vd. [11] | 2018 | Doğal Dil İşleme (Reddit) | RNN / LSTM | Evet (`DP-FedAvg`) | Evet (İstemci Düzeyi DP) | Yok (`FP32`) |
-| Yousefpour vd. [12] | 2021 | DP Kütüphanesi (MNIST, CIFAR) | PyTorch / `Opacus` (`GroupNorm`) | — | Evet (`DP-SGD`, `RDPAccountant`) | Yok (`FP32`) |
-| Saha vd. [13] | 2024 | Gizlilik Korumalı FL | Tarama (Survey) | Evet | Evet (DP, HE, SMPC) | Kavramsal (İletişim Sıkıştırma) |
-| Jacob vd. [14] | 2018 | Görüntü (ImageNet, COCO) | MobileNets, ResNet | Hayır (Merkezi) | Hayır | Evet (`INT8` Çıkarım / QAT) |
-| Nagel vd. [15] | 2021 | Görüntü (ImageNet) | ResNet, MobileNetV2 | Hayır (Merkezi) | Hayır | Evet (`INT8/INT4` PTQ & QAT) |
-| Gholami vd. [16] | 2022 | Verimli Çıkarım (Edge AI) | Tarama (Survey) | Hayır (Merkezi) | Hayır | Evet (`INT8` Donanım Çıkarımı) |
-| Youn vd. [17] | 2023 | Görüntü (EMNIST, CIFAR-10) | 2D-CNN | Evet | Evet (`RDP` via RQM) | İletişim/Gradyan Kuantizasyonu (4-bit) |
-| Guo vd. [18] | 2023 | Görüntü (FEMNIST, CIFAR-10) | ConvNet, WideResNet | Evet | Evet (`RDP` via `I-MVU`) | İletişim/Gradyan Kuantizasyonu (1-bit) |
-| Hasırcıoğlu & Gündüz [19] | 2024 | Görüntü (MNIST, EMNIST, CIFAR) | LeNet, ResNet-18 | Evet | Evet (Dithering Gauss DP) | İletişim/Gradyan Kuantizasyonu |
-| Kang vd. [20] | 2024 | Görüntü (CIFAR-10, LiRA MIA) | ResNet-18 | Evet | Evet (`RDP` Analizi) | İletişim/Gradyan Kuantizasyonu |
-| **Bu Çalışma (FedHAR-Q)** | **2026** | **UCI HAR (9-Kanal Ham Sinyal, Kişi Bazlı Sıfır Sızıntı, 5 Tohum)** | **Hafif 1D-CNN (`GroupNorm`, `41K` param.)** | **Evet (`Flower FedAvg`, 17 İstemci)** | **Evet (Poisson `DP-SGD`, İstemci Bazlı `RDP`, $\varepsilon=3; 8$)** | **Evet (Saf Post-Processing `val_proxy` `INT8` PTQ & Dinamik/Statik Analiz)** |
+| Çalışma Grubu | Kaynaklar | Alan / Veri | FL | DP | INT8 Çıkarım | Saf Post-Proc. | Din./Stat. Analiz |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| Merkezi HAR | [1]–[3] | UCI HAR | ✗ | ✗ | ✗ | — | ✗ |
+| Federatif HAR & Altyapı | [4], [7], [8] | UCI HAR, IoMT | ✓ | ✗ | ✗ | — | ✗ |
+| FL & Derin Ağlarda DP | [5], [6], [9]–[13] | Görüntü, Dil | Kısmi | ✓ | ✗ | — | ✗ |
+| Uç Cihaz Kuantizasyonu | [14]–[16] | ImageNet, Edge | ✗ | ✗ | ✓ | — | ✗ |
+| DP + Uplink Sıkıştırma | [17]–[20] | MNIST, CIFAR-10 | ✓ | ✓ | ✗ (Uplink) | ✗ | ✗ |
+| **Bu Çalışma (FedHAR-Q)** | **5 Tohum (35 Koşu)** | **UCI HAR (Ham)** | **✓** | **✓** | **✓ (PTQ)** | **✓ (`val_proxy`)** | **✓ (`6×6` Matris)** |

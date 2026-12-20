@@ -33,7 +33,9 @@ from docx.shared import Inches, Pt
 
 V2_ROOT = Path(__file__).resolve().parents[2]
 WORKSPACE_ROOT = V2_ROOT.parent
-TEMPLATE_A4_PATH = WORKSPACE_ROOT / "paper" / "conference-template-a4.docx"
+_TPL_PRIMARY = WORKSPACE_ROOT / "paper" / "conference-template-a4.docx"
+_TPL_FALLBACK = WORKSPACE_ROOT / "unnecessary" / "conference-template-a4.docx"
+TEMPLATE_A4_PATH = _TPL_PRIMARY if _TPL_PRIMARY.exists() else _TPL_FALLBACK
 
 TR_MANUSCRIPT_DIR = V2_ROOT / "paper" / "manuscript"
 TR_FIGURES_DIR = V2_ROOT / "paper" / "figures"
@@ -293,8 +295,8 @@ def _render_ieee_v2_document(
     chapter_files: Sequence[str],
     ref_heading: str,
     output_docx: Path,
-    spanning_fig_indices: Sequence[int] = (4,),  # Fig 1..4 in single column; 8-panel Fig 5 spans 2 cols
-    spanning_tbl_indices: Sequence[int] = (0, 2, 3, 4, 5),  # Compact Table II (idx 1) stays in 1 column!
+    spanning_fig_indices: Sequence[int] = (2,),  # 0-based: Fig 1 & 2 single-col; 8-panel Fig 3 spans 2 cols
+    spanning_tbl_indices: Sequence[int] = (0, 1, 3),  # Table III (idx 2, 3 rows) stays in 1 column!
 ) -> Path:
     pandoc_bin = shutil.which("pandoc")
     if not pandoc_bin:
@@ -452,8 +454,8 @@ def _render_ieee_v2_document(
                 elif txt:
                     p.style = doc.styles["Body Text"]
                     p.paragraph_format.space_before = Pt(0)
-                    p.paragraph_format.space_after = Pt(1.4)
-                    p.paragraph_format.line_spacing = 0.94
+                    p.paragraph_format.space_after = Pt(2.6)
+                    p.paragraph_format.line_spacing = 1.0
                     for run in p.runs:
                         run.font.name = "Times New Roman"
                         run.font.size = Pt(10)
@@ -484,9 +486,9 @@ def _render_ieee_v2_document(
         if author_anchor_para is not None and authors:
             _insert_ieee_two_author_table_at_paragraph(doc, author_anchor_para, authors)
 
-        # Şekiller: Tek sütuna sığanlar 3.00 inç, 8 panelli Confusion Matrix 6.20 inç
+        # Şekiller: Tek sütun 3.32 inç, 8 panelli Confusion Matrix (Şekil 3 / Fig. 3) 6.65 inç
         for f_idx, shape in enumerate(doc.inline_shapes):
-            target_w = 6.20 if f_idx in spanning_fig_indices else 3.00
+            target_w = 6.65 if f_idx in spanning_fig_indices else 3.32
             max_emu = int(Inches(target_w))
             if shape.width > 0 and shape.height > 0:
                 ratio = shape.height / float(shape.width)

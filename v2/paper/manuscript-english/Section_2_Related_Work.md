@@ -32,28 +32,13 @@ Table I contrasts these five research threads against `FedHAR-Q`. Existing HAR s
 
 ---
 
-### TABLE I: SUMMARY OF REPRESENTATIVE PRIOR WORK AND POSITIONING OF THIS STUDY
+### TABLE I: SUMMARY OF RELATED LITERATURE GROUPS AND THIS STUDY
 
-| Study | Year | Domain & Dataset | Model Architecture | Federated Learning | Differential Privacy | Quantization Scope |
-| :--- | :---: | :--- | :--- | :---: | :---: | :--- |
-| Anguita *et al.* [1] | 2013 | HAR (UCI HAR) | MC-SVM (561 features) | No | No | None (FP32) |
-| Sarkar *et al.* [2] | 2023 | HAR (UCI HAR, CWT) | Spatial-Att. 2D-CNN + GA | No | No | None (FP32) |
-| Raja Sekaran *et al.* [3] | 2024 | HAR (UCI HAR raw) | Hybrid TCN-GRU (183K) | No | No | None (FP32) |
-| Aouedi *et al.* [4] | 2024 | Federated HAR | Survey | Yes (HFL / VFL) | Conceptual | Conceptual (open issue) |
-| McMahan *et al.* [5] | 2017 | Vision & Text | CNN, 2NN, LSTM | Yes (`FedAvg`) | No | None (FP32) |
-| Kairouz *et al.* [6] | 2021 | FL Open Problems | Monograph / Survey | Yes | Yes | DP $\times$ Quant. trade-off |
-| Albogamy [7] | 2025 | IoMT HAR (UCI HAR) | 1D-CNN + LSTM-GRU | Yes (Weighted FedAvg) | No | None (FP32) |
-| Beutel *et al.* [8] | 2020 | FL Systems | `Flower` framework | Yes (`Flower`) | No | None (FP32) |
-| Abadi *et al.* [9] | 2016 | Vision (MNIST, CIFAR) | Deep CNN / PCA | No | Yes (`DP-SGD`) | None (FP32) |
-| Mironov [10] | 2017 | Privacy Theory | Analytical framework | — | Yes (Rényi DP) | None |
-| McMahan *et al.* [11] | 2018 | NLP (Reddit) | RNN / LSTM | Yes (`DP-FedAvg`) | Yes (User-level DP) | None (FP32) |
-| Yousefpour *et al.* [12] | 2021 | DP Library (PyTorch) | `Opacus` (`GroupNorm`) | — | Yes (`DP-SGD`, RDP) | None (FP32) |
-| Saha *et al.* [13] | 2024 | Private FL | Survey | Yes | Yes (DP, HE, SMPC) | Uplink compression |
-| Jacob *et al.* [14] | 2018 | Vision (ImageNet) | MobileNets, ResNet | No | No | Yes (INT8 inference / QAT) |
-| Nagel *et al.* [15] | 2021 | Vision (ImageNet) | ResNet, MobileNetV2 | No | No | Yes (INT8 / INT4 PTQ & QAT) |
-| Gholami *et al.* [16] | 2022 | Edge AI Inference | Survey | No | No | Yes (INT8 hardware survey) |
-| Youn *et al.* [17] | 2023 | Vision (EMNIST, CIFAR) | 2D-CNN | Yes | Yes (RDP via RQM) | 4-bit gradient communication |
-| Guo *et al.* [18] | 2023 | Vision (FEMNIST, CIFAR) | ConvNet, WideResNet | Yes | Yes (RDP via `I-MVU`) | 1-bit gradient communication |
-| Hasırcıoğlu & Gündüz [19] | 2024 | Vision (MNIST, CIFAR) | LeNet, ResNet-18 | Yes | Yes (Dithered DP) | Gradient communication |
-| Kang *et al.* [20] | 2024 | Vision (CIFAR-10, MIA) | ResNet-18 | Yes | Yes (RDP analysis) | Gradient communication |
-| **This Work (`FedHAR-Q`)** | **2026** | **UCI HAR (9-ch. raw, subject split, 5 seeds)** | **Compact 1D-CNN (`GroupNorm`, 41K params)** | **Yes (`Flower FedAvg`, 17 clients)** | **Yes (Poisson `DP-SGD`, per-client RDP, $\varepsilon=3; 8$)** | **Yes (Strict post-processing `val_proxy` INT8 PTQ & dynamic/static audit)** |
+| Study Group | Citations | Domain / Data | FL | DP | INT8 Infer. | Pure Post-Proc. | Dyn./Stat. Analysis |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| Centralized HAR | [1]–[3] | UCI HAR | ✗ | ✗ | ✗ | — | ✗ |
+| Federated HAR & Systems | [4], [7], [8] | UCI HAR, IoMT | ✓ | ✗ | ✗ | — | ✗ |
+| FL & Deep Learning DP | [5], [6], [9]–[13] | Vision, Text | Partial | ✓ | ✗ | — | ✗ |
+| Edge Quantization | [14]–[16] | ImageNet, Edge | ✗ | ✗ | ✓ | — | ✗ |
+| DP + Uplink Compression | [17]–[20] | MNIST, CIFAR-10 | ✓ | ✓ | ✗ (Uplink) | ✗ | ✗ |
+| **This Work (FedHAR-Q)** | **5 Seeds (35 Runs)** | **UCI HAR (Raw)** | **✓** | **✓** | **✓ (PTQ)** | **✓ (`val_proxy`)** | **✓ (`6×6` Matrix)** |
