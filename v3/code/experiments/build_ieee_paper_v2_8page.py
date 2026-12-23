@@ -34,8 +34,8 @@ EN_DIR = V2_ROOT / "paper" / "manuscript-english"
 TR_FIG = V2_ROOT / "paper" / "figures"
 EN_FIG = V2_ROOT / "paper" / "figures-english"
 
-TR_OUT_8P = TR_DIR / "FedHAR_Q_v2_IEEE_A4_Bildiri_8Sayfa.docx"
-EN_OUT_8P = EN_DIR / "FedHAR_Q_v2_IEEE_A4_Paper_EN_8Pages.docx"
+TR_OUT_8P = TR_DIR / "FedHAR_Q_v3_IEEE_A4_Bildiri_8Sayfa.docx"
+EN_OUT_8P = EN_DIR / "FedHAR_Q_v3_IEEE_A4_Paper_EN_8Pages.docx"
 
 
 def _insert_after_anchor(text: str, anchor: str, addition: str) -> str:
