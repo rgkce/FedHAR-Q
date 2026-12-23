@@ -1,0 +1,5 @@
+label,experiment_id,lr,epsilon_target,n_seeds,acc_mean,acc_std,f1_mean,f1_std,dyn_recall_mean,stat_recall_mean
+E4 (orijinal),E4,0.008,3.0,5,71.85,4.78,68.83,7.26,56.16,85.8
+E4_LR002 (kontrol),E4_LR002,0.002,3.0,5,61.57,1.18,52.94,2.35,,
+E6 (orijinal),E6,0.005,8.0,5,78.52,3.46,77.2,4.76,70.84,85.35
+E6_LR002 (kontrol),E6_LR002,0.002,8.0,5,67.68,4.72,62.35,7.35,,

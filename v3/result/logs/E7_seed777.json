@@ -1,0 +1,110 @@
+{
+  "experiment_id": "E7",
+  "source_experiment_id": "E6",
+  "training_mode": "Federated (FedAvg)",
+  "privacy": "DP-SGD (eps=8.0)",
+  "privacy_unit": "Sample-level (per-window within client, Poisson subsampled)",
+  "accountant": "RDPAccountant",
+  "epsilon_target": 8.0,
+  "epsilon_spent": 7.9945,
+  "epsilon_spent_at_best_round": 7.9945,
+  "delta": 0.0001,
+  "noise_multiplier": 2.0334,
+  "max_grad_norm": 2.0,
+  "representation": "INT8",
+  "quantization_method": "Post-Training Static Quantization (PTQ)",
+  "calibration_source": "val_proxy",
+  "calibration_note": "Disjoint 4-subject public/proxy validation split (zero access to D_train or D_test; strict DP post-processing, \u0394\u03b5=0)",
+  "strict_dp_post_processing": true,
+  "additional_epsilon_cost": 0.0,
+  "quantization_backend": "onednn",
+  "seed": 777,
+  "fp32_accuracy": 72.51,
+  "fp32_macro_f1": 68.85,
+  "accuracy_drop_pct": 0.3,
+  "macro_f1_drop_pct": 0.56,
+  "fp32_model_size_kb": 167.3,
+  "compression_ratio": 2.8,
+  "loss": 1.0747,
+  "accuracy": 72.21,
+  "macro_f1": 68.29,
+  "per_class_f1": {
+    "WALKING": 63.22,
+    "WALKING_UPSTAIRS": 69.3,
+    "WALKING_DOWNSTAIRS": 23.36,
+    "SITTING": 77.39,
+    "STANDING": 79.44,
+    "LAYING": 97.05
+  },
+  "confusion_matrix": [
+    [
+      434,
+      60,
+      0,
+      2,
+      0,
+      0
+    ],
+    [
+      137,
+      324,
+      0,
+      0,
+      10,
+      0
+    ],
+    [
+      303,
+      59,
+      57,
+      0,
+      1,
+      0
+    ],
+    [
+      3,
+      4,
+      1,
+      380,
+      99,
+      4
+    ],
+    [
+      0,
+      0,
+      0,
+      109,
+      423,
+      0
+    ],
+    [
+      0,
+      17,
+      10,
+      0,
+      0,
+      510
+    ]
+  ],
+  "dynamic_static_breakdown": {
+    "dynamic_exact_recall_pct": 58.76,
+    "dynamic_intra_block_confusion_pct": 40.3,
+    "dynamic_to_static_leakage_pct": 0.94,
+    "static_exact_recall_pct": 84.17,
+    "static_intra_block_confusion_pct": 13.59,
+    "static_to_dynamic_leakage_pct": 2.24
+  },
+  "num_samples": 2947,
+  "model_size_kb": 59.8,
+  "latency_mean_ms": 1.5586,
+  "latency_std_ms": 0.1743,
+  "latency_median_ms": 1.4846,
+  "latency_p95_ms": 1.7855,
+  "model_serialized_kb": 59.85,
+  "activation_Buffer_kb": 130.1,
+  "peak_inference_footprint_kb": 189.95,
+  "python_tracemalloc_peak_kb": 3.68,
+  "single_model_payload_kb": 59.8,
+  "per_round_comm_mb": 5.355,
+  "total_comm_mb": 160.64
+}
