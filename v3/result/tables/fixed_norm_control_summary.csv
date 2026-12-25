@@ -1,0 +1,5 @@
+label,eps_target,lr,acc_mean,acc_std,f1_mean,f1_std,dyn_mean,stat_mean,leak_mean
+"E4 (Z-score, train-only)",3.0,0.008,71.85,4.78,68.83,7.26,56.16,85.8,0.85
+"E4_FIXNORM (sabit 0/1, veri bağımsız)",3.0,0.008,64.48,1.45,61.53,1.93,42.55,83.98,4.74
+"E6 (Z-score, train-only)",8.0,0.005,78.52,3.46,77.2,4.76,70.84,85.35,1.49
+"E6_FIXNORM (sabit 0/1, veri bağımsız)",8.0,0.005,67.16,2.04,65.13,2.75,48.62,83.64,7.11

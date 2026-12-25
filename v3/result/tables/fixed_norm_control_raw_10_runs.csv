@@ -1,0 +1,11 @@
+experiment_id,seed,normalization,lr,epsilon_target,epsilon_client_max,accuracy,macro_f1,loss,dynamic_exact_recall_pct,static_exact_recall_pct,cross_block_leakage_mean_pct
+E4_FIXNORM,42,fixed_0_1_raw_units,0.008,3.0,2.9983,65.63,61.89,0.9979,42.11,86.54,3.1
+E4_FIXNORM,123,fixed_0_1_raw_units,0.008,3.0,2.9983,64.3,61.26,0.9604,43.91,82.44,5.98
+E4_FIXNORM,999,fixed_0_1_raw_units,0.008,3.0,2.9983,66.07,64.01,1.0555,46.07,83.85,2.15
+E4_FIXNORM,2024,fixed_0_1_raw_units,0.008,3.0,2.9983,64.0,61.88,1.0159,40.95,84.49,6.63
+E4_FIXNORM,777,fixed_0_1_raw_units,0.008,3.0,2.9983,62.4,58.62,1.1417,39.73,82.56,5.84
+E6_FIXNORM,42,fixed_0_1_raw_units,0.005,8.0,7.9945,67.8,66.39,1.3026,48.23,85.19,8.53
+E6_FIXNORM,123,fixed_0_1_raw_units,0.005,8.0,7.9945,66.88,65.58,1.3783,49.17,82.63,11.33
+E6_FIXNORM,999,fixed_0_1_raw_units,0.005,8.0,7.9945,68.65,65.53,1.1597,50.83,84.49,1.65
+E6_FIXNORM,2024,fixed_0_1_raw_units,0.005,8.0,7.9945,68.71,67.67,1.1219,52.42,83.21,6.95
+E6_FIXNORM,777,fixed_0_1_raw_units,0.005,8.0,7.9945,63.76,60.46,1.2286,42.47,82.69,7.07
