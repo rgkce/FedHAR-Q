@@ -1,0 +1,5 @@
+experiment_id,seed,epsilon_target,lr,max_grad_norm_C,total_samples_seen,clip_rate_overall_pct,clip_rate_rounds_1_5_pct,clip_rate_rounds_26_30_pct,grad_norm_mean,grad_norm_std,grad_norm_max
+E4,42,3.0,0.008,2.0,352023,81.89,100.0,63.28,555.562,1054.87,34171.266
+E4_FIXNORM,42,3.0,0.008,2.0,352023,86.8,100.0,75.56,765.28,1747.721,63198.625
+E6,42,8.0,0.005,2.0,352023,69.73,100.0,54.72,548.197,1443.123,41152.492
+E6_FIXNORM,42,8.0,0.005,2.0,352023,72.46,99.94,56.27,862.517,3462.068,126122.203
