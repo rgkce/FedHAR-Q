@@ -1,0 +1,1 @@
+OpenAlex terms notice shown to user at 2026-12-26: https://help.openalex.org/ - always verify individual paper licenses.
